@@ -690,7 +690,7 @@ const CFG = {
   SELECT_MS: 15000,                    // cosmetic character select (ends early when everyone has locked in)
   // ---- survivor perks (host setting "Survivor perks"; every number here is a starting guess, tune freely) ----
   PK_KILLER_MS: 20000, PK_CHAR_MS: 10000, PK_PICK_MS: 10000,   // perks ON, pre-match: the killer has PK_KILLER_MS for the character; survivors have PK_CHAR_MS for the character, then PK_PICK_MS for the perk (parallel, they end together)
-  PK_LL_BLIND_MS: 1500, PK_LL_AB_MS: 3000, PK_LL_GLOW_MS: 3000, PK_LL_VIS: 1.15, PK_GP_SPD_MULT: 1.3, PK_GP_SPD_MS: 3000, PK_GP_GLOW_MS: 3000, PK_ALT_GIVE: 1.4, PK_ALT_UNHOOK: 2, PK_UB_MS: 1000, PK_UB_CAMP_MS: 20000, PK_DEL_FILL_MS: 25000, PK_DEL_DIST: 55, GSC_CHANCE_GEN: 0.08, GSC_CHANCE_HEAL: 0.08, GSC_ZONE: 0.18, GSC_GREAT: 0.03, GSC_REV_MS: 1100, GSC_DELAY_MS: 400, GSC_GEN_LOSS: 5, GSC_HEAL_LOSS: 0.05, GSC_GEN_BONUS: 1, GSC_HEAL_BONUS: 0.01, GSC_STALL_MS: 2000,   // SKILL CHECKS (repair / heal), DBD numbers: a roll every second of work (8%); success zone = GSC_ZONE of the dial (GSC_GREAT of it is the white great zone); one full turn takes GSC_REV_MS after a GSC_DELAY_MS pause; a miss costs GSC_GEN_LOSS % of the generator / GSC_HEAL_LOSS of the heal bar, pings the killer and stops that survivor working for GSC_STALL_MS; a great check adds a little progress
+  PK_LL_BLIND_MS: 1500, PK_LL_AB_MS: 3000, PK_LL_GLOW_MS: 3000, PK_LL_VIS: 1.15, PK_GP_SPD_MULT: 1.05, PK_GP_SPD_MS: 3000, PK_GP_GLOW_MS: 3000, PK_ALT_GIVE: 1.4, PK_ALT_UNHOOK: 2, PK_UB_MS: 1000, PK_UB_CAMP_MS: 20000, PK_DEL_FILL_MS: 25000, PK_DEL_DIST: 55, GSC_CHANCE_GEN: 0.08, GSC_CHANCE_HEAL: 0.08, GSC_ZONE: 0.18, GSC_GREAT: 0.03, GSC_REV_MS: 1100, GSC_DELAY_MS: 400, GSC_GEN_LOSS: 5, GSC_HEAL_LOSS: 0.05, GSC_GEN_BONUS: 1, GSC_HEAL_BONUS: 0.01, GSC_STALL_MS: 2000,   // SKILL CHECKS (repair / heal), DBD numbers: a roll every second of work (8%); success zone = GSC_ZONE of the dial (GSC_GREAT of it is the white great zone); one full turn takes GSC_REV_MS after a GSC_DELAY_MS pause; a miss costs GSC_GEN_LOSS % of the generator / GSC_HEAL_LOSS of the heal bar, pings the killer and stops that survivor working for GSC_STALL_MS; a great check adds a little progress
   PK_REACT_MULT: 1.2, PK_REACT_MS: 2000, PK_POT_CAP: 25, PK_POT_HI: 75, PK_POT_BONUS: .1, PK_REFORM_CD_MS: 50000, PK_REFORM_INV_MS: 1000, PK_REFORM_GLOW_MS: 3000, PK_SAB_CD_MS: 30000, PK_SAB_DIS_MS: 12000, PK_SAB_KMULT: 3, PK_SAB_GLOW_MS: 3000, PK_SAB_R: 96,   // Sabotage: holder cooldown after a success (ready from the start) / how long a sabotaged hook stays off / how long a missed check marks the holder to the killer / killer hand-repair speed multiplier / icon glow / reach to a hook
     PK_BOND_EVERY_MS: 7000, PK_BOND_SURV_MS: 1500, PK_BOND_KILL_MS: 1000, PK_BOND_GAP_MS: 3000, PK_BOND_WARN_MS: 1000,   // Reforming: ONE cooldown after each use (starts ready) / icon glow after using it. Bonded (alternating, never at the same time): first wait PK_BOND_EVERY_MS, then the HOLDER sees the killer for PK_BOND_SURV_MS, PK_BOND_GAP_MS of pause, then the KILLER sees the holder for PK_BOND_KILL_MS, PK_BOND_GAP_MS of pause, and round again; the icon glows from PK_BOND_WARN_MS before each reveal until it ends
     // Last Light: blind time (ms) / ability-lock time (ms) of its thrown Holy Light / icon glow after it is thrown (ms) / the holder's ambient vision multiplier (+15%); Reaction: speed multiplier and duration (ms) after leaving a generator / an unhook or using the block / break button; Potential: the bar's size, as % of one generator (dumped on the generator the moment it is full) / a generator at or above this % takes the holder's repair directly, and the holder banks BONUS (10%) of that repair on top
@@ -3748,7 +3748,7 @@ function hostMsg(cid, m) {
 // Host-only actions a room LEADER may trigger from their own screen (server-hosted rooms). Every argument is re-checked here: the server never trusts the page.
 const LEAD_FN = {
   startGame: () => startGame(), endRound: msg => endRound(String(msg || 'Round ended').slice(0, 40)),
-  hostSetRule: (k, v) => hostSetRule(String(k).slice(0, 16), typeof v === 'string' ? v.slice(0, 12) : !!v),
+  hostSetRule: (k, v) => hostSetRule(String(k).slice(0, 16), typeof v === 'string' ? v.slice(0, 12) : typeof v === 'number' && Number.isInteger(v) && v >= -1 && v < 1000 ? v : !!v),   // (numbers pass through: the 'killer' rule is a player id, -1 = random; they used to become true / false here, so the leader's choice was lost)
   hostSetTune: (id, v) => hostSetTune(String(id).slice(0, 64), (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string' || Array.isArray(v)) ? v : undefined),
   hostResetTune: id => hostResetTune(String(id).slice(0, 64)), hostResetAllTune: () => hostResetAllTune(),
   hostResetTuneMany: ids => hostResetTuneMany(Array.isArray(ids) ? ids.slice(0, 600).map(x => String(x).slice(0, 64)) : []),
@@ -6711,13 +6711,13 @@ function k7Ev(m, now) {
    AIM JOYSTICK (the same right-hand stick Game Guard's rifle uses; on desktop the mouse): while it points somewhere the projectile is REDIRECTED from where it is (it follows her stick), and she sees its trajectory (a dashed line to the map edge,
    the time left as a ring round the projectile and the spot it will have reached when the window closes). For those 3 s it stays in its NORMAL form; when the steering window closes (or she presses ATTACK) it turns MENACING (black-violet core with eyes, a roaring
    green corona, a long fire trail) and steering ends. The projectile flies THROUGH walls, can hit several survivors (each one once) and keeps going until it has left the map. It is a plain HIT: every survivor it touches takes exactly a normal killer hit
-   (healthy -> injured, injured -> downed). No curse tiers. The cooldown (K10_CD = 15 s) counts from the cast. Every generator she KICKS, or Darkfire flies over, is CURSED for K10_CURSE_MS (60 s): +70% skill checks with a smaller success zone (15%),
+   (healthy -> injured, injured -> downed). No curse tiers. The cooldown (K10_CD = 17 s) counts from the cast. Every generator she KICKS, or Darkfire flies over, is CURSED for K10_CURSE_MS (60 s): +70% skill checks with a smaller success zone (15%),
    shown by a green ritual oval (see genKick / gscStep / drawGens).
    WHERE: host = K10_*, k10Empty / K10, k10Player, k10Elig, k10Ability, k10Menace, k10Hit, k10Step, k10End; client = k10Apply, k10Ev, k10Steer, k10Casting, drawK10Over, k10Icon;
    HOOKS: hostAct 'k10ab' + 'attack', WO_KINDS / WO_OWNER 'k10', itemsInit, the 'aim' message (p.aimA / p.aimT, same as the rifle), aimStickOn / aimMove / aimEnd / mouseAimSend, maleficentBmp (hv = hand raised),
    updateControls (button), abilityPress, KILLER info card, TUNE panel "Killer 10". */
 const isK10 = id => kAbIdx(id) === 10;
-let K10_SPD = 400, K10_STEER_MS = 3000, K10_CD = 15000, K10_HIT_R = 20;   // projectile speed (units/s) / how long she can steer it after the cast (ms) / cooldown, counted from the cast (ms) / hit radius added to a survivor's own radius
+let K10_SPD = 400, K10_STEER_MS = 3000, K10_CD = 17000, K10_HIT_R = 20;   // projectile speed (units/s) / how long she can steer it after the cast (ms) / cooldown, counted from the cast (ms) / hit radius added to a survivor's own radius
 let K10_RED_SPD = 700, K10_CURSE_MS = 60000, K10_CURSE_SC_MULT = 1.7, K10_CURSE_ZONE = .15;   // speed of the MENACING projectile (units/s) / how long a gen she kicks or burns stays CURSED (ms) / cursed gens roll repair skill checks this many times as often (1.7 = +70%) / success zone of those checks (share of the dial; normal = CFG.GSC_ZONE)
 const K10_GEN_R = 32;   // generator size as the projectile sees it (units)
 const K10_MARGIN = 240, K10_RED_DEG = 3.5;   // the projectile is gone once it is this far outside the map (units) / the smallest turn that counts as a redirect (deg)
@@ -6790,7 +6790,7 @@ function k10Step(now, dtMs) {
    unhook speed boost (as if they had been left off a hook). If they were already on their LAST hook state (death hook) they are SACRIFICED at the end instead.
    WHERE: host = k10HypNear / k10HypStart / k10Hypnotise / k10HypStep / k10HypRun / k10HypSc / k10HypEnd / k10HypClear; client = k10Hyp / k10HypNearC / drawK10Hyp / drawHypno / hypVig; events 'k10y' (cast) 'k10z' (hypnotised) 'k10s' (their swing). */
 let K10_HYP_SEE_MS = 2000;   // she can see a survivor she hypnotised for this long; after that they are INVISIBLE to her until the hypnosis ends
-let K10_HYP_CD = 30000, K10_HYP_REACH = 80, K10_HYP_CAST_MS = 2000, K10_HYP_FIRST_MS = 5000, K10_HYP_EVERY_MS = 3000, K10_HYP_NEED = 5, K10_HYP_MAX_MS = 30000, K10_HYP_ZONE = .2;   // cooldown / how close to a downed survivor / cast time / first skill check after / gap between checks / passes needed / longest it can last / success zone of its checks (share of the dial)
+let K10_HYP_CD = 90000, K10_HYP_REACH = 80, K10_HYP_CAST_MS = 2000, K10_HYP_FIRST_MS = 5000, K10_HYP_EVERY_MS = 3000, K10_HYP_NEED = 5, K10_HYP_MAX_MS = 30000, K10_HYP_ZONE = .2;   // cooldown / how close to a downed survivor / cast time / first skill check after / gap between checks / passes needed / longest it can last / success zone of its checks (share of the dial)
 function k10HypNear(B) {   // the nearest downed survivor within reach (not in the Upside Down), or null
   let best = null, bd = 1e9;
   for (const v of HP.values()) { if (v.role !== 'survivor' || !v.on || v.st !== 'downed' || inUD(v.x, v.y)) continue; const d = Math.hypot(v.x - B.x, v.y - B.y); if (d <= K10_HYP_REACH && d < bd) { bd = d; best = v; } }
@@ -11228,13 +11228,37 @@ function jasonBmp(pose, f, lau, mon, hv) {   // Jason Voorhees (killer_9): weath
 }
 
 function maleficentBmp(pose, f, lau, mon, hv) {   // Maleficent (killer_10, cosmetic only so far): slim and sleek. Two tall thin horns, a compact flat-backed cowl (open gap at the neck), pale greenish face, one tall front collar, a narrow dark robe with a single purple stripe, a plain cape hanging from the back shoulder, a clear pale clawed far hand and one staff with a green orb. Same 26x32 frame as Game Guard. mon = gates-open form: deeper purple, hotter green
-  return cachedSpr(`mf${pose}${f}${lau ? 1 : 0}${mon ? 1 : 0}${hv ? 1 : 0}`, () => outlined(pxc(26, 32, r0 => {
-    const ox = 2, oy = 4, r = (x, y, w, h, c) => { if (y < -4) { h += y + 4; y = -4; } if (h > 0) r0(x + ox, y + oy, w, h, c); };   // (rows above the frame are clipped, so the horn tips never flicker while she bobs)
+  const PX = mon ? 12 : 0, PY = mon ? 12 : 0;   // monster form: a wider / taller frame (padding on both sides, the pivot stays the middle) so the black wings fit
+  return cachedSpr(`mf${pose}${f}${lau ? 1 : 0}${mon ? 1 : 0}${hv ? 1 : 0}`, () => outlined(pxc(26 + 2 * PX, 32 + PY, r0 => {
+    const ox = 2 + PX, oy = 4 + PY, r = (x, y, w, h, c) => { if (y < -4 - PY) { h += y + 4 + PY; y = -4 - PY; } if (h > 0) r0(x + ox, y + oy, w, h, c); };   // (rows above the frame are clipped, so the horn tips never flicker while she bobs)
     const BLK = mon ? '#170d20' : '#14121f', BLK2 = '#0a0911', BLKH = mon ? '#3a2050' : '#2c2845';   // robe / cape / one edge highlight
     const PUR = mon ? '#7a35c0' : '#5d309c', PURD = '#3b1e68', MAG = mon ? '#a02a60' : '#85305f', SLV = mon ? '#2a1a44' : '#26203e';
     const SKIN = mon ? '#b8d0aa' : '#a9bda3', SKIND = '#74896f', MOUTH = '#4a1630';   // pale greenish-grey face
     const GRN = mon ? '#b6ff3e' : '#8bff3c', GRND = '#3a9a1c', GRNH = '#e8ffc0', STAFF = '#6d4427', STAFFD = '#3d230f';   // sickly green magic + staff wood
     const run = pose === 'run', sw = pose === 'swing', [, , aL, aR, by] = run ? KRUN[f & 3] : [0, 0, 0, 0, sw ? 0 : f & 1], bx = run || (sw && f) ? 1 : 0;
+    // MONSTER FORM: two black feathered wings behind her (drawn first, so everything else sits on top). The near wing sweeps up and back, a smaller far wing peeks out the other side; they beat as she runs
+    if (mon) {
+      const fl = run ? [0, -3, -5, -2][f & 3] : sw ? -4 : (f & 1 ? -1 : 0), WM = '#0b0612', WM2 = '#060309', WB = '#2a1640';   // membrane, far-wing membrane, bone highlight
+      const line = (x0, y0, x1, y1, c, t) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; for (let i = 0; i <= n; i++) { const u = n ? i / n : 0; r(Math.round(x0 + (x1 - x0) * u), Math.round(y0 + (y1 - y0) * u), t || 1, t || 1, c); } };
+      const poly = (pts, c) => { let y0 = 1e9, y1 = -1e9; for (const q of pts) { y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+        for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) { const xs = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y)) xs.push(a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }
+          xs.sort((m, n) => m - n); for (let i = 0; i + 1 < xs.length; i += 2) r(Math.round(xs[i]), y, Math.max(1, Math.round(xs[i + 1]) - Math.round(xs[i])), 1, c); } };
+      const lerp = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+      const feather = (b, t, c, hl, full) => {   // one feather: a 2px blade that thins to 1px at the tip, with a lighter edge along it and a bright tip
+        const x0 = b[0], y0 = b[1], x1 = t[0], y1 = t[1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0;
+        for (let i = 0; i <= n; i++) { const u = n ? i / n : 0, x = Math.round(x0 + (x1 - x0) * u), y = Math.round(y0 + (y1 - y0) * u), th = u < full ? 2 : 1; r(x, y, th, th, c); if (u > .12 && u < full) r(x, y, 1, 1, hl); }
+        r(Math.round(x1), Math.round(y1), 1, 1, hl); };
+      const wing = (S, Wr, tips, B, mem, mem2, bone, hl, th) => {   // FEATHERED wing. S = shoulder joint, Wr = wrist, tips = outer feather tips (top to bottom), B = where the wing meets the body
+        const fe = []; for (let i = 0; i < tips.length; i++) { fe.push(tips[i]); if (i < tips.length - 1) { fe.push(lerp(tips[i], tips[i + 1], 1 / 3)); fe.push(lerp(tips[i], tips[i + 1], 2 / 3)); } }   // two extra feathers between each pair of tips
+        const N = fe.length, inner = [Wr]; for (const t of fe) inner.push(lerp(Wr, t, .28)); inner.push(lerp(B, Wr, .25), S); poly(inner, mem);   // a small solid base so there are no holes by the arm
+        for (let k = N - 1; k >= 0; k--) { const odd = k & 1, t = lerp(Wr, fe[k], odd ? .88 : 1), u = k / (N - 1), bu = Math.max(0, (u - .3) / .7) * .8, base = lerp(Wr, S, bu);   // long flight feathers: every other one a bit shorter + a slightly different shade (ragged trailing edge)
+          feather(base, t, odd ? mem2 : mem, hl, .6); }
+        for (let k = 0; k < N; k++) { const t = lerp(Wr, fe[k], .5), bs = lerp(Wr, S, Math.max(0, (k / (N - 1) - .2)) * .7); feather(bs, t, k & 1 ? mem : mem2, hl, .9); }   // a second, shorter row of covert feathers on top
+        line(S[0], S[1], Wr[0], Wr[1], BLK2, th); line(S[0], S[1] - 1, Wr[0], Wr[1] - 1, bone, 1);   // the thick arm bone with a highlight along its top edge
+      };
+      wing([9, 12], [15, -5 + fl], [[22, -11 + fl * 1.4], [26, -2 + fl * 1.1], [24, 8 + fl * .6]], [13, 18], '#0e0718', '#140a22', '#1c1030', '#352060', 2);   // far wing (smaller, a touch darker)
+      wing([6, 13 + by], [-3, -6 + fl], [[-12, -15 + fl * 1.5], [-15, -4 + fl * 1.2], [-13, 7 + fl * .8], [-8, 15 + fl * .4]], [5, 21], '#150a22', '#1d0f30', '#2a1640', '#4a2a78', 2);   // near wing
+    }
     // cape: one flat dark plane that drops from the back shoulder (it streams further out while she runs)
     r(5 + bx, 12 + by, 3, 2, BLK2);
     for (let y = 14; y <= 27; y++) {
