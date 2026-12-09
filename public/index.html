@@ -2659,7 +2659,7 @@ function speedOf(p, now) {   // world units / second for this player's role + st
   if (p.role === 'killer' && isK10(p.id) && K10.hc) return 0;   // killer_10: rooted while she casts HYPNOSIS
   if (p.role === 'survivor' && K10.hc && K10.hc.v === p.id) return 0;   // ...and so is the downed survivor she targets: they cannot crawl away during the cast (like Ghost Face's selfie)
   let base;
-  if (p.role === 'killer') { base = p.carry != null ? CFG.CARRY_SPEED : CFG.KILLER_SPEED; if (EG.final) base *= CFG.MONSTER_SPEED_MULT; else if (EG.solo) base *= 1 + (CFG.SOLO_SPEED_MULT - 1) * soloFrac(now); if (p.carry != null && (EG.final || EG.solo)) base *= EG.final ? CFG.CARRY_BOOST_MULT : 1 + (CFG.SOLO_CARRY_BOOST_MULT - 1) * soloFrac(now); if (p.carry == null) base *= 1 + CFG.CHASE_MAX_BONUS * chaseMulOf(p) * (S.chase || 0); if (k6Disg(p)) base = CFG.SURVIVOR_SPEED; if (isK4(p.id)) base *= K4_BASE; if (isK10(p.id) && p.carry == null) base *= CFG.SURVIVOR_SPEED / CFG.KILLER_SPEED; if (isK5(p.id)) { base *= K5_BASE; const ka = K5.has ? (K5.act ? K5.actAt : 0) : (S.wo.k5 && S.wo.k5.act ? S.wo.k5.aAt : 0); if (ka) base *= 1 - K5_SLOW_PCT / 100 * Math.max(0, 1 - (now - ka) / K5_SLOW_MS); } }   // killer_5: same base speed as the other killers (K5_BASE = 1); no slow when the trail is toggled, no boost on thorns   // dawn has broken: the killer speeds up; chase momentum (S.chase 0..1) adds up to CHASE_MAX_BONUS while he keeps a survivor in his beam
+  if (p.role === 'killer') { base = p.carry != null ? CFG.CARRY_SPEED : CFG.KILLER_SPEED; if (EG.final) base *= CFG.MONSTER_SPEED_MULT; else if (EG.solo) base *= 1 + (CFG.SOLO_SPEED_MULT - 1) * soloFrac(now); if (p.carry != null && (EG.final || EG.solo)) base *= EG.final ? CFG.CARRY_BOOST_MULT : 1 + (CFG.SOLO_CARRY_BOOST_MULT - 1) * soloFrac(now); if (p.carry == null) base *= 1 + CFG.CHASE_MAX_BONUS * chaseMulOf(p) * (S.chase || 0); if (k6Disg(p)) base = CFG.SURVIVOR_SPEED; if (isK4(p.id)) base *= K4_BASE; if (isK10(p.id) && p.carry == null && K10.st === 1 && !K10.red && now < K10.steerEnd) base *= CFG.SURVIVOR_SPEED / CFG.KILLER_SPEED; if (isK5(p.id)) { base *= K5_BASE; const ka = K5.has ? (K5.act ? K5.actAt : 0) : (S.wo.k5 && S.wo.k5.act ? S.wo.k5.aAt : 0); if (ka) base *= 1 - K5_SLOW_PCT / 100 * Math.max(0, 1 - (now - ka) / K5_SLOW_MS); } }   // killer_10: normal killer speed (no chase bonus), but survivor speed while she steers Darkfire   // killer_5: same base speed as the other killers (K5_BASE = 1); no slow when the trail is toggled, no boost on thorns   // dawn has broken: the killer speeds up; chase momentum (S.chase 0..1) adds up to CHASE_MAX_BONUS while he keeps a survivor in his beam
   else switch (p.st) { case 'downed': base = CFG.CRAWL_SPEED; break; case 'carried': case 'hooked': case 'dead': case 'hypno': return 0; default: base = CFG.SURVIVOR_SPEED * (k3FrogOn(p, now) ? K3_FROG_SPEED : 1); }
   p.mods = p.mods.filter(m => m.until > now); let mult = p.role === 'killer' && isK2(p.id) ? k2Spd() : 1; for (const m of p.mods) mult *= m.ramp ? m.from + ((m.to === undefined ? 1 : m.to) - m.from) * Math.max(0, Math.min(1, (now - m.t0) / m.ms)) : m.mult;   // (optional m.to: the ramp ends at this multiplier instead of 1)
   if (p.role === 'survivor') mult *= k7Debuff(p); if (p.role === 'survivor' && ddActive(p)) mult *= CFG.PK_DD_SPEED; if (p.role === 'survivor' && p.st !== 'downed' && hasPerk(p.id, 'suffering')) mult *= CFG.PK_SUF_SPEED;   // SUFFERING: permanent speed boost if (p.role === 'killer' && KB_ON && !k6Disg(p)) mult *= kbMul(p.id, 'speed');   // DEMONIC DEAL (+ per-killer base speed kb.N.speed)
@@ -3070,15 +3070,17 @@ function gscStep(now, dtMs) {
     if (!k) { p.gscAcc = 0; continue; }
     p.gscAcc = (p.gscAcc || 0) + dtMs;
     const cg = k === 'g' ? GH.g[p.gscI] : null, cm = cg && cg.cu > now ? K10_CURSE_SC_MULT : 1;   // a CURSED generator rolls its checks more often
-    while (p.gscAcc >= 1000) { p.gscAcc -= 1000; if (Math.random() < (k === 'g' ? CFG.GSC_CHANCE_GEN * cm : CFG.GSC_CHANCE_HEAL)) { gscFire(p, k, now); break; } }
+    while (p.gscAcc >= 1000) { p.gscAcc -= 1000; if (Math.random() < (k === 'g' ? CFG.GSC_CHANCE_GEN * cm : CFG.GSC_CHANCE_HEAL)) { gscFire(p, k, now, cm > 1 ? K10_CURSE_CHAIN_MIN - 1 + Math.floor(Math.random() * (K10_CURSE_CHAIN_MAX - K10_CURSE_CHAIN_MIN + 1)) : 0); break; } }   // a CURSED generator's check is a CHAIN of 2-3 checks in a row (ch = how many MORE follow this one)
   }
 }
-function gscFire(p, k, now) {
-  if (p.bot) { gscApply(p, k, Math.random() <= BA().skill ? 1 : 0, now, { gi: p.gscI, tid: p.gscT }); return; }   // bots answer by themselves (their skill setting)
-  p.gscPend = { k, gi: p.gscI, tid: p.gscT, t0: now, end: now + CFG.GSC_DELAY_MS + CFG.GSC_REV_MS + 1500 };
-  const cgf = k === 'g' ? GH.g[p.gscI] : null, m = { t: 'sx', id: p.id, k: 'jgsc', ms: 0, z: cgf && cgf.cu > now ? K10_CURSE_ZONE : CFG.GSC_ZONE, g: CFG.GSC_GREAT, r: CFG.GSC_REV_MS, d: CFG.GSC_DELAY_MS }; T.broadcast(m); try { applySx(m); } catch (e) {}   // (the dial's size / speed travel with the message so every client draws what the host judges)
+function gscFire(p, k, now, ch) {
+  ch = ch | 0;
+  if (p.bot) { for (let i = 0; i <= ch; i++) { const ok = Math.random() <= BA().skill; gscApply(p, k, ok ? 1 : 0, now, { gi: p.gscI, tid: p.gscT }); if (!ok) break; } return; }   // bots answer by themselves (their skill setting); a cursed chain stops at the first miss
+  p.gscPend = { k, gi: p.gscI, tid: p.gscT, t0: now, ch, end: now + CFG.GSC_DELAY_MS + CFG.GSC_REV_MS + 1500 };
+  if (ch > 0 && k === 'g' ) msgTo(p, 'Cursed generator: skill checks in a row!');
+  const m = { t: 'sx', id: p.id, k: 'jgsc', ms: 0, z: CFG.GSC_ZONE, g: CFG.GSC_GREAT, r: CFG.GSC_REV_MS, d: CFG.GSC_DELAY_MS, ch }; T.broadcast(m); try { applySx(m); } catch (e) {}   // (the dial's size / speed travel with the message so every client draws what the host judges)
 }
-function gscResolve(p, res, now, fromClient) { const pe = p.gscPend; p.gscPend = null; if (!pe) return; if (fromClient && res && pe.t0 && now - pe.t0 < CFG.GSC_DELAY_MS - GSC_EARLY_SLACK_MS) res = 0; gscApply(p, pe.k, res, now, pe); }   // an answer that arrives before the needle could even have started is impossible: counts as a miss   // res: 0 miss, 1 good, 2 great
+function gscResolve(p, res, now, fromClient) { const pe = p.gscPend; p.gscPend = null; if (!pe) return; if (fromClient && res && pe.t0 && !pe.cont && now - pe.t0 < CFG.GSC_DELAY_MS - GSC_EARLY_SLACK_MS) res = 0; gscApply(p, pe.k, res, now, pe); if (res > 0 && pe.ch > 0 && pe.k === 'g' && !p.gscPend) p.gscPend = { k: 'g', gi: pe.gi, tid: pe.tid, t0: now, ch: pe.ch - 1, cont: 1, end: now + CFG.GSC_REV_MS + 1500 }; }   // cursed chain: a hit keeps the SAME dial spinning on their client (new hit zone) so the host expects the next answer at once; a miss ends the chain   // an answer that arrives before the needle could even have started is impossible: counts as a miss   // res: 0 miss, 1 good, 2 great
 function gscApply(p, k, res, now, pe) {
   if (k === 'hyp') { k10HypSc(p, res, now); return; }   // killer_10 HYPNOSIS skill check
   if (res === 2) {   // great: a little extra progress
@@ -4012,7 +4014,7 @@ function woList(k, now) {
     case 'k6': { if (!k6Player()) return []; return [K6.form, K6.tid, left(K6.tfEnd), left(K6.chEnd), left(K6.cd), left(K6.chAt), K6.fh, Math.round(K6.fp), K6.fo ? 1 : 0]; }   // killer_6 (see the KILLER_6 section)
     case 'k10': { if (!k10Player()) return []; return [K10.st, Math.round(K10.x), Math.round(K10.y), Math.round(Math.atan2(K10.hy, K10.hx) * 1000), K10.red, left(K10.steerEnd), left(K10.cd), K10.red ? K10_RED_SPD : K10_SPD, [], [K10.hc ? left(K10.hc.end) : 0, K10.hc ? K10.hc.v : -1, left(K10.hyAt), K10.hyp.map(m => [m.hv, left(m.start + K10_HYP_SEE_MS)])]]; }   // killer_10: [state 0/1, x, y, heading*1000, redirected, steer ms left, cooldown ms left, speed]
     case 'k9': { if (!k9Player()) return []; return [K9.ax ? 1 : 0, K9.st, Math.round(K9.x), Math.round(K9.y), K9.v, left(K9.embEnd), left(K9.cd), Math.round(K9.hx * K9_SPD / 10), Math.round(K9.hy * K9_SPD / 10), K9.lk, left(K9.inEnd)]; }   // killer_9: [has axe, state, axe x, y, survivor the axe is in, ms until it comes out, Evil Within cooldown left, vel x/10, y/10, locker he is inside (-1 none), ms left to choose]
-    case 'k8': { if (!k8Player()) return []; return [left(K8.flAt), K8.hid ? 1 : 0, Object.keys(K8.rev).map(id => [+id, left(K8.rev[id])]), K8.sh.map(h => [h.id, h.v, h.c, Math.round(h.x), Math.round(h.y), h.st, Math.round(now - h.born), Math.round(h.ix * 100), Math.round(h.iy * 100)]), left(K8.sfAt), K8.sf ? 1 : 0]; }   // killer_8 (see the KILLER_8 section): [Flicker ready in ms, Glitch hidden 0/1, revealed survivors [id, ms left], spawns [id, target, copy of, x, y, state, age, heading x100, heading y100], Selfie ready in ms, selfie running 0/1]
+    case 'k8': { if (!k8Player()) return []; return [left(K8.flAt), K8.hid ? 1 : 0, Object.keys(K8.rev).map(id => [+id, left(K8.rev[id])]), K8.sh.map(h => [h.id, h.v, h.c, Math.round(h.x), Math.round(h.y), h.st, Math.round(now - h.born), Math.round(h.ix * 100), Math.round(h.iy * 100)]), left(K8.sfAt), K8.sf ? 1 : 0, left(K8.nt)]; }   // killer_8 (see the KILLER_8 section): [Flicker ready in ms, Glitch hidden 0/1, revealed survivors [id, ms left], spawns [id, target, copy of, x, y, state, age, heading x100, heading y100], Selfie ready in ms, selfie running 0/1]
     case 'k7': { if (!k7Player() && !k9Player()) return []; return [K7.form, K7.bul, left(K7.swEnd), K7.L.map(l => [Math.round(l.x), Math.round(l.y), l.nx, l.ny, l.occ, l.k9 ? 1 : 0]), Object.keys(K7.h).map(id => [+id, K7.h[id]]), Object.keys(K7.w).filter(id => K7.w[id].rev > now).map(id => [+id, left(K7.w[id].rev), left(K7.w[id].bl), K7.w[id].n]), Object.keys(K7.wd).map(id => +id)]; }   // killer_7 (see the KILLER_7 section)
     case 'k4': { if (!k4Player()) return []; return [K4.cds.map(left), K4.ch ? Math.round(now - K4.ch) : -1, K4.lg ? 1 : 0, left(K4.slU), K4.bl > now ? 1 : 0]; }   // killer_4 (see the KILLER_4 section)
     case 'k2': { if (!k2Player()) return []; return [K2.tid, K2.n, K2.sc.map(q => [q.id, q.x, q.y, Math.round(now - q.t0)]), K2.tv, left(K2.tx), left(K2.tcd), K2.pt, left(K2.pe), left(K2.cd)]; }
@@ -4405,7 +4407,7 @@ function gscBase(G) {
       if (r > 18.4) col = '#0c0605';                      // dark outline
       else if (r > 17.4) col = '#4a3a30';                 // stone rim
       else if (r > 12.4) {                                // the track
-        col = '#1a0b0e'; const d = a - G.a0;
+        col = '#1a0b0e'; const d = ((a - G.a0) % TAU + TAU) % TAU;
         if (r > 13.4 && r <= 16.4 && d >= 0 && d <= G.w) col = d <= G.g ? '#ffffff' : '#cdb99a';   // hit zone (bone) / great zone (white)
         else if (Math.abs(((a + TAU / 24) % (TAU / 12)) - TAU / 24) * r < .6) col = '#3a2a22';      // tick marks
       } else if (r > 11.4) col = '#4a3a30';               // inner rim
@@ -4426,7 +4428,7 @@ function gscStart(m) {
   if (GSC) return; if (SC) { sendAct('gscdone', true); return; }   // another dial is up: skip this one without a penalty
   gscCss(); const w = Math.max(.05, (+m.z || CFG.GSC_ZONE) * TAU), g = Math.min(w, (+m.g || CFG.GSC_GREAT) * TAU), a0 = TAU * .25 + Math.random() * (TAU * .75 - w - .15), el = document.createElement('div'); el.id = 'gsc';
   const cvs = document.createElement('canvas'); cvs.width = cvs.height = GSC_N; el.appendChild(cvs);
-  document.body.appendChild(el); GSC = { el, cx: cvs.getContext('2d'), base: gscBase({ a0, w, g }), t0: performance.now(), d: +m.d >= 0 && m.d !== undefined ? +m.d : CFG.GSC_DELAY_MS, r: +m.r || CFG.GSC_REV_MS, a0, w, g, done: false }; gscDraw(GSC, 0, false);
+  document.body.appendChild(el); GSC = { el, cx: cvs.getContext('2d'), base: gscBase({ a0, w, g }), t0: performance.now(), d: +m.d >= 0 && m.d !== undefined ? +m.d : CFG.GSC_DELAY_MS, r: +m.r || CFG.GSC_REV_MS, a0, s: a0, th0: 0, ch: +m.ch || 0, w, g, done: false }; gscDraw(GSC, 0, false);
   try { sfxTone(196, 170, 1.0, .6, 'triangle'); sfxTone(392, 370, .8, .4, 'sine', .02); sfxTone(587, 560, .6, .3, 'sine', .04); sfxNoise(.14, .45, 'highpass', 2500, 2500); vibrate([60, 40, 60]); } catch (e) {}   // the loud cue
   requestAnimationFrame(gscLoop);
 }
@@ -4434,12 +4436,17 @@ function gscClose() { if (!GSC) return; GSC.el.remove(); GSC = null; }
 function gscAbort() { if (!GSC) return; gscClose(); sendAct('gscdone', true); }   // a different skill check took over: this one ends without a penalty
 function gscLoop() {
   if (!GSC) return; const st = myState(); if (S.phase !== 'hunt' || (st !== 'healthy' && st !== 'injured' && st !== 'hypno')) { gscClose(); return; }
-  const el = performance.now() - GSC.t0 - GSC.d; gscDraw(GSC, el > 0 ? Math.min(el / GSC.r, 1) * TAU : 0, el > 0);
+  const el = performance.now() - GSC.t0 - GSC.d; gscDraw(GSC, GSC.th0 + (el > 0 ? Math.min(el / GSC.r, 1) * TAU : 0), el > 0);
   if (el > GSC.r + 40) { gscAnswer(0); return; }   // the needle went all the way round: missed
   requestAnimationFrame(gscLoop);
 }
 function gscAnswer(res) {   // 0 miss, 1 good, 2 great
-  if (!GSC || GSC.done) return; GSC.done = true; const el = GSC.el; try { gscDraw(GSC, Math.min(Math.max((performance.now() - GSC.t0 - GSC.d) / GSC.r, 0), 1) * TAU, false, res ? '#7dff5a' : '#ff3b45'); } catch (e) {} GSC = null; el.classList.add(res ? 'hit' : 'miss'); sendAct(res === 2 ? 'gscgreat' : res === 1 ? 'gscdone' : 'gscfail', true); setTimeout(() => el.remove(), 380);
+  if (!GSC || GSC.done) return;
+  if (res > 0 && GSC.ch > 0) {   // CURSED chain: the dial stays up and the needle keeps spinning from where it is; a new hit / great zone appears ahead of it
+    const G = GSC, tr = Math.min(Math.max((performance.now() - G.t0 - G.d) / G.r, 0), 1) * TAU, th = (G.th0 + tr) % TAU, s = .9 + Math.random() * (TAU - G.w - 1.2);
+    sendAct(res === 2 ? 'gscgreat' : 'gscdone', true); G.ch--; G.th0 = th; G.t0 = performance.now(); G.d = 0; G.s = s; G.a0 = (th + s) % TAU; G.base = gscBase(G);
+    try { sfxTone(res === 2 ? 1300 : 900, res === 2 ? 1700 : 1100, .1, .3, 'sine'); } catch (e) {} return; }
+  GSC.done = true; const el = GSC.el; try { gscDraw(GSC, GSC.th0 + Math.min(Math.max((performance.now() - GSC.t0 - GSC.d) / GSC.r, 0), 1) * TAU, false, res ? '#7dff5a' : '#ff3b45'); } catch (e) {} GSC = null; el.classList.add(res ? 'hit' : 'miss'); sendAct(res === 2 ? 'gscgreat' : res === 1 ? 'gscdone' : 'gscfail', true); setTimeout(() => el.remove(), 380);
   try { if (res) sfxTone(res === 2 ? 1300 : 900, res === 2 ? 1700 : 1100, .1, .3, 'sine'); else { sfxTone(170, 60, .4, .5, 'sawtooth'); sfxNoise(.25, .5, 'lowpass', 900, 300); vibrate(120); } } catch (e) {}
 }
 function gscTap(e) {   // any touch / click / Space anywhere: the other thumb answers while the first keeps holding the action button
@@ -4448,7 +4455,7 @@ function gscTap(e) {   // any touch / click / Space anywhere: the other thumb an
   if (tg && tg.closest('#ctx')) return;   // the held action button is not an answer, and it keeps working
   if (!(tg && tg.closest('#zone'))) { e.preventDefault(); e.stopPropagation(); }   // a touch on the movement zone still answers, but also reaches the joystick
   const el = performance.now() - GSC.t0 - GSC.d; if (el < 0) return;   // the pause before the needle moves: a tap does nothing
-  const d = el / GSC.r * TAU - GSC.a0; gscAnswer(d >= 0 && d <= GSC.w ? (d <= GSC.g ? 2 : 1) : 0);
+  const d = el / GSC.r * TAU - GSC.s; gscAnswer(d >= 0 && d <= GSC.w ? (d <= GSC.g ? 2 : 1) : 0);
 }
 addEventListener('pointerdown', gscTap, true);
 addEventListener('keydown', e => { if (GSC && (e.code === 'Space' || e.code === 'Enter')) gscTap(e); }, true);
@@ -4835,7 +4842,7 @@ function k1ClonePts(now) {   // where the clones are right now: [x, y, facing] (
 const K3EF = {};   // client: last walking direction of each summoned killer, for the way its red eyes face
 const k3mAlive = () => !!(S.wo && S.wo.k3m && S.wo.k3m.length && S.phase === 'hunt');   // killer_3's summoned killers are on the map
 function k1MinDist(kp, me, now) {   // distance from `me` to the killer or to the nearest clone (heartbeat + hush use the nearest threat)
-  const kidI = killerIdRaw(); let d = kp && !(kidI >= 0 && k1InvisFx(kidI)) && !k9HidMe() && !(kidI >= 0 && isK4(kidI) && S.wo.k4 && S.wo.k4.bl) ? Math.hypot(kp[0] - me[0], kp[1] - me[1]) / (kidI >= 0 && isK7(kidI) ? K7_TERROR : 1) : 1e9;   // Wail: while she is invisible she has NO terror radius (no heartbeat, vignette, stab or woods hush from her; her Guard clones still do)
+  const kidI = killerIdRaw(); let d = kp && !(kidI >= 0 && k1InvisFx(kidI)) && !k9HidMe() && !(kidI >= 0 && isK4(kidI) && S.wo.k4 && S.wo.k4.bl) && !(kidI >= 0 && isK8(kidI) && S.wo.k8 && S.wo.k8.nt > now) ? Math.hypot(kp[0] - me[0], kp[1] - me[1]) / (kidI >= 0 && isK7(kidI) ? K7_TERROR : 1) : 1e9;   // Wail: while she is invisible she has NO terror radius (no heartbeat, vignette, stab or woods hush from her; her Guard clones still do)
   for (const c of k1ClonePts(now)) d = Math.min(d, Math.hypot(c[0] - me[0], c[1] - me[1]));
   if (k3mAlive()) for (const e of S.wo.k3m) { const q = posOf(e.id); if (q) d = Math.min(d, Math.hypot(q[0] - me[0], q[1] - me[1])); }   // killer_3's summoned killers have a terror radius too
   return d;
@@ -6211,6 +6218,7 @@ const isK8 = id => kAbIdx(id) === 8;   // killer_8 = the ninth KILLERS entry (GH
    WHERE: host = K8_* constants, k8Empty / K8, k8Player, k8Ability, k8Reveal, k8Unveil, k8Step; client = k8Apply, k8Hide, k8Sees, drawK8Flick, k8Icon, k8Ev; bot = botK8.
    HOOKS: hostAct 'k8ab' (and the attack while invisible), WO_KINDS 'k8' (state: [Flicker ready in ms, hidden 0/1]), itemStep -> k8Step, updateControls (button label + icon), TUNE panel "Killer 8". */
 let K8_FL_INV_MS = 15000, K8_FL_CD = 15000, K8_FL_REVEAL_CD = 2000, K8_FL_REVEAL_SLOW = .5, K8_FL_BOOST_SPD = 1.1, K8_FL_BOOST_END = 1, K8_FL_BOOST_MS = 3000;   // Flicker (ability): invisible time / cooldown / no attacking after the reveal / speed during that time / speed burst after it / its fade-out value / its length
+let K8_SF_NOTERR_MS = 10000;   // after his selfie his terror radius (heartbeat + vignette) is switched off for this long (ms)
 let K8_SH_LIFE_MS = 40000, K8_SH_SPD = .5, K8_SH_FORM_MS = 900, K8_SH_SEE_MS = 2000, K8_REV_MS = 2000;   // SPAWN (forms at the end of his selfie): how long it chases / speed as a share of survivor speed / forming animation / how long he sees it through the dark / how long its catch shows the target to him
 let K8_SH_ALWAYS = false;   // true: he always sees the spawn (even in the dark); false: through the dark only for K8_SH_SEE_MS, afterwards where his normal vision reaches
 const K8_FL_RING = 210;
@@ -6218,7 +6226,7 @@ let K8_NEAR_R = 140, K8_NEAR_A = .35;   // FLICKER, too close: a survivor within
 const K8_SH_GAP = .9;   // the spawn's blink: how long (s) it drops out of sight each time while it hunts (was .45; +100%); it is visible for 1.75 s between blinks   // the reveal ring's size (looks only: Flicker frightens nobody)
    // GLITCH (passive): how long he stays visible to survivors / how long he is hidden from them (random between min and max, ms); his terror radius never goes away
 let K8_SF_CD = 40000, K8_SF_REACH = 80, K8_SF_POSE_MS = 2000, K8_SF_STAND = 40, K8_SF_WALK_MAX = 2500;   // SELFIE (the button next to a downed survivor): cooldown / how close he must be to start it / how long the pose + flash lasts / how far from the body he stands / the longest he walks up to it (ms)
-function k8Empty() { return { stl: false, stillAt: 0, lx: undefined, ly: undefined, sfAt: 0, sf: null, inv: 0, flAt: 0, boostAt: 0, on: false, init: false, hid: false, hidEnd: 0, rev: {}, sh: [], shn: 1, shT: 0 }; }   // inv = invisible until / flAt = Flicker ready at / boostAt = when the speed burst starts / hid = Glitch: hidden from survivors right now
+function k8Empty() { return { stl: false, stillAt: 0, lx: undefined, ly: undefined, sfAt: 0, sf: null, inv: 0, flAt: 0, boostAt: 0, on: false, init: false, hid: false, hidEnd: 0, rev: {}, sh: [], shn: 1, shT: 0, nt: 0 }; }   // nt = his terror radius is OFF until this time (after a selfie) / inv = invisible until / flAt = Flicker ready at / boostAt = when the speed burst starts / hid = Glitch: hidden from survivors right now
 let K8 = k8Empty();
 
 function k8Player() { for (const p of HP.values()) if (p.role === 'killer' && p.on && isK8(p.id)) return p; return null; }
@@ -6270,6 +6278,7 @@ function k8Reveal(B, now) {   // the ATTACK (or the button again) while invisibl
 }
 function k8Spawn(h, now) {   // host: his selfie with the downed survivor h just ended: a black copy of h (c) forms at the body and hunts a random OTHER survivor (v) for K8_SH_LIFE_MS
   if (!K8.on || S.phase !== 'hunt') return;
+  K8.nt = now + K8_SF_NOTERR_MS; woSend('k8');   // after the selfie his terror radius is OFF for K8_SF_NOTERR_MS
   const c = []; for (const v of HP.values()) if (v.role === 'survivor' && v.on && v.id !== h.id && (v.st === 'healthy' || v.st === 'injured') && v.lk < 0 && !inUD(v.x, v.y) && !K8.sh.some(s => s.v === v.id)) c.push(v);   // one spawn per target
   if (!c.length) return; const v = c[(Math.random() * c.length) | 0], x = h.x, y = h.y;
   K8.sh.push({ id: K8.shn++, v: v.id, c: h.id, x, y, ix: 0, iy: 0, st: 0, born: now, exp: now + K8_SH_LIFE_MS, mn: true, role: 'shade', lv: { jit: .2, smooth: .85, err: .05, pause: 0 },
@@ -6318,7 +6327,7 @@ function k8Apply(a, now) {
   const sh = (a[3] || []).map(e => ({ id: e[0], v: e[1], c: e[2], x: e[3], y: e[4], st: e[5], born: now - e[6], ix: e[7], iy: e[8], at: now }));   // the spawns: v = who it hunts, c = whose black copy it is
   if (old && old.sh) for (const o of old.sh) if (!sh.some(n => n.id === o.id)) { delete K8C.shv[o.id]; delete K8C.shc[o.id]; }
   if (old && !!old.hid !== !!a[1]) K8C.fl.push({ t: now, out: !!a[1] });   // GLITCH: he just blinked out / back in: a glitch burst where he is
-  S.wo.k8 = { cd: now + a[0], hid: !!a[1], rev, sh, sfCd: now + (a[4] || 0), sfOn: !!a[5] };
+  S.wo.k8 = { cd: now + a[0], hid: !!a[1], rev, sh, sfCd: now + (a[4] || 0), sfOn: !!a[5], nt: now + (a[6] || 0) };
 }
 function k8Hide(id) {
   if (K8C.nh) return false;
@@ -6711,14 +6720,14 @@ function k7Ev(m, now) {
    AIM JOYSTICK (the same right-hand stick Game Guard's rifle uses; on desktop the mouse): while it points somewhere the projectile is REDIRECTED from where it is (it follows her stick), and she sees its trajectory (a dashed line to the map edge,
    the time left as a ring round the projectile and the spot it will have reached when the window closes). For those 3 s it stays in its NORMAL form; when the steering window closes (or she presses ATTACK) it turns MENACING (black-violet core with eyes, a roaring
    green corona, a long fire trail) and steering ends. The projectile flies THROUGH walls, can hit several survivors (each one once) and keeps going until it has left the map. It is a plain HIT: every survivor it touches takes exactly a normal killer hit
-   (healthy -> injured, injured -> downed). No curse tiers. The cooldown (K10_CD = 17 s) counts from the cast. Every generator she KICKS, or Darkfire flies over, is CURSED for K10_CURSE_MS (60 s): +70% skill checks with a smaller success zone (15%),
+   (healthy -> injured, injured -> downed). No curse tiers. The cooldown (K10_CD = 13 s) counts from the cast. Every generator she KICKS, or Darkfire flies over, is CURSED for K10_CURSE_MS (60 s): +50% skill checks that come as a chain of 2-3 in a row (normal success zone; the needle keeps spinning and a new zone appears after each hit; a miss ends the chain),
    shown by a green ritual oval (see genKick / gscStep / drawGens).
    WHERE: host = K10_*, k10Empty / K10, k10Player, k10Elig, k10Ability, k10Menace, k10Hit, k10Step, k10End; client = k10Apply, k10Ev, k10Steer, k10Casting, drawK10Over, k10Icon;
    HOOKS: hostAct 'k10ab' + 'attack', WO_KINDS / WO_OWNER 'k10', itemsInit, the 'aim' message (p.aimA / p.aimT, same as the rifle), aimStickOn / aimMove / aimEnd / mouseAimSend, maleficentBmp (hv = hand raised),
    updateControls (button), abilityPress, KILLER info card, TUNE panel "Killer 10". */
 const isK10 = id => kAbIdx(id) === 10;
-let K10_SPD = 400, K10_STEER_MS = 3000, K10_CD = 17000, K10_HIT_R = 20;   // projectile speed (units/s) / how long she can steer it after the cast (ms) / cooldown, counted from the cast (ms) / hit radius added to a survivor's own radius
-let K10_RED_SPD = 700, K10_CURSE_MS = 60000, K10_CURSE_SC_MULT = 1.7, K10_CURSE_ZONE = .15;   // speed of the MENACING projectile (units/s) / how long a gen she kicks or burns stays CURSED (ms) / cursed gens roll repair skill checks this many times as often (1.7 = +70%) / success zone of those checks (share of the dial; normal = CFG.GSC_ZONE)
+let K10_SPD = 400, K10_STEER_MS = 3000, K10_CD = 13000, K10_HIT_R = 20;   // projectile speed (units/s) / how long she can steer it after the cast (ms) / cooldown, counted from the cast (ms) / hit radius added to a survivor's own radius
+let K10_RED_SPD = 700, K10_CURSE_MS = 60000, K10_CURSE_SC_MULT = 1.5, K10_CURSE_CHAIN_MIN = 2, K10_CURSE_CHAIN_MAX = 3;   // speed of the MENACING projectile (units/s) / how long a gen she kicks or burns stays CURSED (ms) / cursed gens roll repair skill checks this many times as often (1.7 = +70%) / success zone of those checks (share of the dial; normal = CFG.GSC_ZONE)
 const K10_GEN_R = 32;   // generator size as the projectile sees it (units)
 const K10_MARGIN = 240, K10_RED_DEG = 3.5;   // the projectile is gone once it is this far outside the map (units) / the smallest turn that counts as a redirect (deg)
 function k10Empty() { return { hc: null, hyAt: 0, hyp: [], on: false, init: false, st: 0, x: 0, y: 0, hx: 1, hy: 0, red: 0, tn: 0, steerEnd: 0, cd: 0, hit: {}, shT: 0, tn: 0 }; }   // st: 0 idle, 1 projectile in flight / red = menacing / tn = she has started steering / steerEnd = when the steering window closes / cd = Darkfire ready at / hit = survivors + generators it already went through
@@ -6790,7 +6799,7 @@ function k10Step(now, dtMs) {
    unhook speed boost (as if they had been left off a hook). If they were already on their LAST hook state (death hook) they are SACRIFICED at the end instead.
    WHERE: host = k10HypNear / k10HypStart / k10Hypnotise / k10HypStep / k10HypRun / k10HypSc / k10HypEnd / k10HypClear; client = k10Hyp / k10HypNearC / drawK10Hyp / drawHypno / hypVig; events 'k10y' (cast) 'k10z' (hypnotised) 'k10s' (their swing). */
 let K10_HYP_SEE_MS = 2000;   // she can see a survivor she hypnotised for this long; after that they are INVISIBLE to her until the hypnosis ends
-let K10_HYP_CD = 90000, K10_HYP_REACH = 80, K10_HYP_CAST_MS = 2000, K10_HYP_FIRST_MS = 5000, K10_HYP_EVERY_MS = 3000, K10_HYP_NEED = 5, K10_HYP_MAX_MS = 30000, K10_HYP_ZONE = .2;   // cooldown / how close to a downed survivor / cast time / first skill check after / gap between checks / passes needed / longest it can last / success zone of its checks (share of the dial)
+let K10_HYP_CD = 60000, K10_HYP_REACH = 80, K10_HYP_CAST_MS = 2000, K10_HYP_FIRST_MS = 5000, K10_HYP_EVERY_MS = 3000, K10_HYP_NEED = 5, K10_HYP_MAX_MS = 30000, K10_HYP_ZONE = .2;   // cooldown / how close to a downed survivor / cast time / first skill check after / gap between checks / passes needed / longest it can last / success zone of its checks (share of the dial)
 function k10HypNear(B) {   // the nearest downed survivor within reach (not in the Upside Down), or null
   let best = null, bd = 1e9;
   for (const v of HP.values()) { if (v.role !== 'survivor' || !v.on || v.st !== 'downed' || inUD(v.x, v.y)) continue; const d = Math.hypot(v.x - B.x, v.y - B.y); if (d <= K10_HYP_REACH && d < bd) { bd = d; best = v; } }
@@ -6903,12 +6912,11 @@ function drawK10Hyp(now, kid, lite) {   // above the darkness (green fire is lig
   if (vq) for (let k = 0; k < 3; k++) { const rr = 12 + ((u * 2 + k / 3) % 1) * 30; hpxRing(vq[0], vq[1] + 4, rr, rr * .45, 16, 0, HP_COL[1], .2 + .6 * u, 1); }
   ctx.restore();
 }
-function drawHypno(e, state) {   // a hypnotised survivor, all in pixels: a pulsing pixel ring on the ground, a dithered glow, two square glowing eyes and a stepped pixel spiral over the head
+function drawHypno(e, state) {   // a hypnotised survivor, all in pixels: a pulsing pixel ring on the ground, a dithered glow and a stepped pixel spiral over the head
   if (state !== 'hypno' || GHOSTING) return; const now = e.now, x = e.x, y = e.y, f = (AN[e.p.id] && AN[e.p.id].face) || 1;
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   hpxGlow(x, y + 12, 7, .3, 1.5);
   const rr = 20 + ((now / 70) % 6 | 0) * 1.5; hpxRing(x, y + 14, rr, rr * .4, 20, ((now / 220) | 0) * .3, HP_COL[1], .85, 1);
-  ctx.globalAlpha = 1; for (const dx of [-5, 5]) { const ex = Math.round(x + dx + f * 1.5), ey = Math.round(y - 8); ctx.fillStyle = HP_COL[1]; ctx.fillRect(ex - 3, ey - 3, 6, 6); ctx.fillStyle = HP_COL[2]; ctx.fillRect(ex - 2, ey - 2, 4, 4); ctx.fillStyle = HP_COL[3]; ctx.fillRect(ex - 1, ey - 1, 2, 2); }
   const rot = ((now / 120) | 0) * .55; for (let i = 0; i < 26; i++) { const t = i / 26, a = t * 3.2 * Math.PI * 2 + rot, r = 2 + t * 13; hpx(x + Math.cos(a) * r, y - 42 + Math.sin(a) * r * .55, HP_COL[(i >> 2) & 1 ? 2 : 1], .9, 1); }
   ctx.restore();
   ctx.save(); ctx.textAlign = 'center'; ctx.font = "10px 'DBD Pixel','Courier New',monospace"; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText('HYPNOTISED', Math.round(x), Math.round(y - 62)); ctx.fillStyle = HP_COL[2]; ctx.fillText('HYPNOTISED', Math.round(x), Math.round(y - 62)); ctx.restore();
@@ -14512,7 +14520,8 @@ function tuneNumWord(n) { n = n | 0; return ['zero', 'one', 'two', 'three', 'fou
   TUNE.add({ id: 'k10.red_spd', group: "Killer 10", killer: 10, sub: 'Darkfire', label: 'Menacing projectile speed', desc: 'Speed of the menacing Darkfire (after the steering time, or after she presses attack) in units per second', kind: 'num', min: 100, max: 3000, step: 10, unit: 'units/s', get: () => K10_RED_SPD, set: v => { K10_RED_SPD = v; } });
   TUNE.add({ id: 'k10.curse_ms', group: "Killer 10", killer: 10, sub: 'Cursed generators', label: 'Curse duration', desc: 'How long a generator stays cursed after her kick or Darkfire (seconds)', kind: 'ms', min: 5000, max: 300000, step: 5000, unit: '', get: () => K10_CURSE_MS, set: v => { K10_CURSE_MS = v; } });
   TUNE.add({ id: 'k10.curse_sc', group: "Killer 10", killer: 10, sub: 'Cursed generators', label: 'Skill check frequency', desc: 'Repair skill checks on a cursed generator come this many times as often (1.7 = +70%)', kind: 'num', min: 1, max: 10, step: 0.1, unit: 'x', get: () => K10_CURSE_SC_MULT, set: v => { K10_CURSE_SC_MULT = v; } });
-  TUNE.add({ id: 'k10.curse_zone', group: "Killer 10", killer: 10, sub: 'Cursed generators', label: 'Skill check success zone', desc: 'Share of the dial that counts as a hit on a cursed generator (0.15 = 15%)', kind: 'num', min: 0.03, max: 0.6, step: 0.01, unit: '', get: () => K10_CURSE_ZONE, set: v => { K10_CURSE_ZONE = v; } });
+  TUNE.add({ id: 'k10.curse_chain_min', group: "Killer 10", killer: 10, sub: 'Cursed generators', label: 'Chain length (min)', desc: 'Fewest skill checks in a row on a cursed generator', kind: 'num', min: 1, max: 6, step: 1, unit: '', get: () => K10_CURSE_CHAIN_MIN, set: v => { K10_CURSE_CHAIN_MIN = v; if (K10_CURSE_CHAIN_MAX < v) K10_CURSE_CHAIN_MAX = v; } });
+  TUNE.add({ id: 'k10.curse_chain_max', group: "Killer 10", killer: 10, sub: 'Cursed generators', label: 'Chain length (max)', desc: 'Most skill checks in a row on a cursed generator', kind: 'num', min: 1, max: 6, step: 1, unit: '', get: () => K10_CURSE_CHAIN_MAX, set: v => { K10_CURSE_CHAIN_MAX = Math.max(v, K10_CURSE_CHAIN_MIN); } });
   TUNE.add({ id: 'k10.hyp_cd', group: "Killer 10", killer: 10, sub: 'Hypnosis', label: 'Hypnosis cooldown', desc: 'Wait before she can hypnotise again (seconds)', kind: 'ms', min: 0, max: 120000, step: 1000, unit: '', get: () => K10_HYP_CD, set: x => { K10_HYP_CD = x; } });
   TUNE.add({ id: 'k10.hyp_cast', group: "Killer 10", killer: 10, sub: 'Hypnosis', label: 'Hypnosis cast time', desc: 'How long she is rooted while she casts it (seconds)', kind: 'ms', min: 500, max: 6000, step: 250, unit: '', get: () => K10_HYP_CAST_MS, set: x => { K10_HYP_CAST_MS = x; } });
   TUNE.add({ id: 'k10.hyp_first', group: "Killer 10", killer: 10, sub: 'Hypnosis', label: 'First skill check after', desc: 'Time before the first skill check of a hypnotised survivor (seconds)', kind: 'ms', min: 0, max: 30000, step: 500, unit: '', get: () => K10_HYP_FIRST_MS, set: x => { K10_HYP_FIRST_MS = x; } });
