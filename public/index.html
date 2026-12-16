@@ -690,12 +690,12 @@ const CFG = {
   SELECT_MS: 15000,                    // cosmetic character select (ends early when everyone has locked in)
   // ---- survivor perks (host setting "Survivor perks"; every number here is a starting guess, tune freely) ----
   PK_KILLER_MS: 20000, PK_CHAR_MS: 10000, PK_PICK_MS: 10000,   // perks ON, pre-match: the killer has PK_KILLER_MS for the character; survivors have PK_CHAR_MS for the character, then PK_PICK_MS for the perk (parallel, they end together)
-  PK_LL_BLIND_MS: 1500, PK_LL_AB_MS: 3000, PK_LL_GLOW_MS: 3000, PK_LL_VIS: 1.15, PK_GP_SPD_MULT: 1.05, PK_GP_SPD_MS: 3000, PK_GP_GLOW_MS: 3000, PK_ALT_GIVE: 1.4, PK_ALT_UNHOOK: 2, PK_UB_MS: 1000, PK_UB_CAMP_MS: 20000, PK_DEL_FILL_MS: 25000, PK_DEL_DIST: 55, GSC_CHANCE_GEN: 0.08, GSC_CHANCE_HEAL: 0.08, GSC_ZONE: 0.18, GSC_GREAT: 0.03, GSC_REV_MS: 1100, GSC_DELAY_MS: 400, GSC_GEN_LOSS: 5, GSC_HEAL_LOSS: 0.05, GSC_GEN_BONUS: 1, GSC_HEAL_BONUS: 0.01, GSC_STALL_MS: 2000,   // SKILL CHECKS (repair / heal), DBD numbers: a roll every second of work (8%); success zone = GSC_ZONE of the dial (GSC_GREAT of it is the white great zone); one full turn takes GSC_REV_MS after a GSC_DELAY_MS pause; a miss costs GSC_GEN_LOSS % of the generator / GSC_HEAL_LOSS of the heal bar, pings the killer and stops that survivor working for GSC_STALL_MS; a great check adds a little progress
-  PK_REACT_MULT: 1.2, PK_REACT_MS: 2000, PK_POT_CAP: 25, PK_POT_HI: 75, PK_POT_BONUS: .1, PK_REFORM_CD_MS: 50000, PK_REFORM_INV_MS: 1000, PK_REFORM_GLOW_MS: 3000, PK_SAB_CD_MS: 30000, PK_SAB_DIS_MS: 12000, PK_SAB_KMULT: 3, PK_SAB_GLOW_MS: 3000, PK_SAB_R: 96,   // Sabotage: holder cooldown after a success (ready from the start) / how long a sabotaged hook stays off / how long a missed check marks the holder to the killer / killer hand-repair speed multiplier / icon glow / reach to a hook
+  PK_LL_BLIND_MS: 1500, PK_LL_AB_MS: 3000, PK_LL_GLOW_MS: 3000, PK_LL_VIS: 1.15, PK_GP_SPD_MULT: 1.2, PK_GP_SPD_MS: 3000, PK_GP_GLOW_MS: 3000, PK_ALT_GIVE: 1.4, PK_ALT_UNHOOK: 2, PK_UB_MS: 1000, PK_UB_CAMP_MS: 20000, PK_DEL_FILL_MS: 25000, PK_DEL_DIST: 55, PK_RC_MS: 50000, GSC_CHANCE_GEN: 0.08, GSC_CHANCE_HEAL: 0.08, GSC_ZONE: 0.18, GSC_GREAT: 0.03, GSC_REV_MS: 1100, GSC_DELAY_MS: 400, GSC_GEN_LOSS: 5, GSC_HEAL_LOSS: 0.05, GSC_GEN_BONUS: 1, GSC_HEAL_BONUS: 0.01, GSC_STALL_MS: 2000,   // SKILL CHECKS (repair / heal), DBD numbers: a roll every second of work (8%); success zone = GSC_ZONE of the dial (GSC_GREAT of it is the white great zone); one full turn takes GSC_REV_MS after a GSC_DELAY_MS pause; a miss costs GSC_GEN_LOSS % of the generator / GSC_HEAL_LOSS of the heal bar, pings the killer and stops that survivor working for GSC_STALL_MS; a great check adds a little progress
+  PK_REACT_MULT: 1.2, PK_REACT_MS: 2000, PK_POT_CAP: 25, PK_POT_HI: 75, PK_POT_BONUS: .3, PK_REFORM_CD_MS: 50000, PK_REFORM_INV_MS: 1000, PK_REFORM_GLOW_MS: 3000, PK_SAB_CD_MS: 30000, PK_SAB_DIS_MS: 20000, PK_SAB_KMULT: 3, PK_SAB_GLOW_MS: 3000, PK_SAB_R: 96,   // Sabotage: holder cooldown after a success (ready from the start) / how long a sabotaged hook stays off / how long a missed check marks the holder to the killer / killer hand-repair speed multiplier / icon glow / reach to a hook
     PK_BOND_EVERY_MS: 7000, PK_BOND_SURV_MS: 1500, PK_BOND_KILL_MS: 1000, PK_BOND_GAP_MS: 3000, PK_BOND_WARN_MS: 1000,   // Reforming: ONE cooldown after each use (starts ready) / icon glow after using it. Bonded (alternating, never at the same time): first wait PK_BOND_EVERY_MS, then the HOLDER sees the killer for PK_BOND_SURV_MS, PK_BOND_GAP_MS of pause, then the KILLER sees the holder for PK_BOND_KILL_MS, PK_BOND_GAP_MS of pause, and round again; the icon glows from PK_BOND_WARN_MS before each reveal until it ends
     // Last Light: blind time (ms) / ability-lock time (ms) of its thrown Holy Light / icon glow after it is thrown (ms) / the holder's ambient vision multiplier (+15%); Reaction: speed multiplier and duration (ms) after leaving a generator / an unhook or using the block / break button; Potential: the bar's size, as % of one generator (dumped on the generator the moment it is full) / a generator at or above this % takes the holder's repair directly, and the holder banks BONUS (10%) of that repair on top
-  PK_TK_MULT: 1.632,   // Telekinetic: repair / unhook reach x this (1.7 + 20% = 2.04)
-  PK_OFFER_N: 2, PK_OFFER_CHANCE: .5, PK_TWIN_REP: 1.20, PK_TWIN_HEAL: 1.20, PK_TWIN_VIS: 1.1, PK_TWIN_R: 0, PK_TWIN_REVEAL_MS: 12000, PK_SUF_SPEED: 1.075, PK_SUF_HOOKS: 3, /* Suffering: speed x (always) / hook states before death (normal survivors have 2) */ /* Long Last Twin: repair speed x / vision x while the twins are close; PK_TWIN_R = how close (0 = Telekinetic's reach, GEN_R x PK_TK_MULT) */   // perks offered to each survivor / default chance that a maxHolders perk shows up in a match at all (a perk can set its own offerChance)
+  PK_TK_MULT: 2,   // Telekinetic: repair / unhook reach x this (2x)
+  PK_OFFER_N: 2, PK_OFFER_CHANCE: .5, PK_TWIN_REP: 1.20, PK_TWIN_HEAL: 1.20, PK_TWIN_VIS: 1.1, PK_TWIN_R: 0, PK_TWIN_REVEAL_MS: 20000, PK_SUF_SPEED: 1.075, PK_SUF_HOOKS: 3, /* Suffering: speed x (always) / hook states before death (normal survivors have 2) */ /* Long Last Twin: repair speed x / vision x while the twins are close; PK_TWIN_R = how close (0 = fixed, GEN_R x 2.04) */   // perks offered to each survivor / default chance that a maxHolders perk shows up in a match at all (a perk can set its own offerChance)
   PK_GEN_MULT: 1.3, PK_HOOK_MS: 40000,   // generators need this much more repair work, ALWAYS (x1.3 = 30% more; no longer tied to survivor perks) / time until a hooked survivor dies (ms; 40 s = same as without perks)
   PK_DROP_RATE: 1, PK_ITEM_PERK_BONUS: .06, PK_ITEM_PERK_BONUS_CAP: .18,   // perks ON: items drop at x PK_DROP_RATE of today's rate; every item perk held adds PK_ITEM_PERK_BONUS to that rate, capped at PK_ITEM_PERK_BONUS_CAP
   PK_DD_PROT_MS: 3000, PK_DD_DECAY_MS: 95239, PK_DD_CENTER: .15, PK_DD_SLOW: .05, PK_DD_TAP: .04, PK_DD_THRESH: .2, PK_DD_SPEED: 1.1, PK_DD_REPAIR: 1.2, PK_DD_KICK_KEEP: .85, PK_DD_MIN_K: 1100, PK_DD_R: 70, PK_DD_RESET: .5, PK_DD_PING_MS: 3000, PK_DD_SYNC_MS: 1500,   // DEMONIC DEAL: totem bar full-to-empty (ms) / a generator a holder leaves (bar above the threshold) cannot be kicked for this long (ms) / drain speed x while the holder is downed / carried / hooked / sent (much slower) / each tap on the totem restores this much of the bar / the perk works while the bar is above this / holder speed x / holder generator repair x / share of a generator's progress KEPT after a kick (.85 = kicks remove 15%; the best holder counts, no stacking) / totem spawns at least this far from the killer's start / reach to enchant / bar after it hits zero / how long the killer sees the holder (ms) / host resend (ms)
@@ -978,14 +978,14 @@ const PERKS = [
   { id: 'deliverance', name: 'Deliverance', type: 'special', desc: "Healing teammates and repairing generators fills a green bar above your head. When it is full, a random item lands near you.", implemented: true },
   { id: 'banesberry', name: 'Tarot Cards', type: 'special', desc: "Find hidden tarot cards that grant random effects.", implemented: true },
   { id: 'reforming', name: 'Reforming', type: 'special', desc: "Using a barricade gives you invisibility. Reset broken barricades. All broken barricades are revealed to you.", implemented: true },
-  { id: 'longlasttwin', name: 'Long Last Twin', type: 'special', desc: "Linked to a teammate: when one of you is hit, the killer sees the other for 12 seconds. You repair, heal and see better when close.", implemented: true, maxHolders: 1, offerChance: .5 },
+  { id: 'longlasttwin', name: 'Long Last Twin', type: 'special', desc: "Linked to a teammate: when one of you is hit, the killer sees the other for 20 seconds. You repair, heal and see better when close.", implemented: true, maxHolders: 1, offerChance: .5 },
   { id: 'demonicdeal', name: 'Demonic Deal', type: 'special', desc: "Enchant a totem to gain better repairs, and make your generator unkickable. Failing to enchant will be fatal.", implemented: true },
   { id: 'suffering', name: 'Suffering', type: 'special', desc: "You can no longer be healed from injured, but you always see the nearest usable barricade, run faster and last an extra hook state.", implemented: true },
-  { id: 'magicianshat', name: "Magician's Hat", type: 'item', item: 'hat', desc: "Start with Magician's Hat; it can appear in drops. Increases team item drop rates.", implemented: true },
-  { id: 'blink', name: 'Blink', type: 'item', item: 'teleport', desc: "Start with Blink; it can appear in drops. Increases team item drop rates.", implemented: true },
-  { id: 'nightmarefuel', name: 'Nightmare Fuel', type: 'item', item: 'nightmare', desc: "Start with Nightmare Fuel; it can appear in drops. Increases team item drop rates.", implemented: true },
-  { id: 'smokebombperk', name: 'Smoke Bomb', type: 'item', item: 'smokebomb', desc: "Start with Smoke Bomb; it can appear in drops. Increases team item drop rates.", implemented: true },
-  { id: 'sabotage', name: 'Handsaw', type: 'item', item: 'handsaw', desc: "Start with a Handsaw; it can appear in drops. Increases team item drop rates.", implemented: true }
+  { id: 'magicianshat', name: "Magician's Hat", type: 'item', item: 'hat', desc: "Start with Magician's Hat; it can appear in drops. Increases team item drop rates. Repairing or healing for 50 s with empty hands drops another.", implemented: true },
+  { id: 'blink', name: 'Blink', type: 'item', item: 'teleport', desc: "Start with Blink; it can appear in drops. Increases team item drop rates. Repairing or healing for 50 s with empty hands drops another.", implemented: true },
+  { id: 'nightmarefuel', name: 'Nightmare Fuel', type: 'item', item: 'nightmare', desc: "Start with Nightmare Fuel; it can appear in drops. Increases team item drop rates. Repairing or healing for 50 s with empty hands drops another.", implemented: true },
+  { id: 'smokebombperk', name: 'Smoke Bomb', type: 'item', item: 'smokebomb', desc: "Start with Smoke Bomb; it can appear in drops. Increases team item drop rates. Repairing or healing for 50 s with empty hands drops another.", implemented: true },
+  { id: 'sabotage', name: 'Handsaw', type: 'item', item: 'handsaw', desc: "Start with a Handsaw; it can appear in drops. Increases team item drop rates. Repairing or healing for 50 s with empty hands drops another.", implemented: true }
 ];
 const HAT_HIDE_MS = 1500, HAT_BLINK_MS = 500;   // Magician's Hat: invisible for HAT_HIDE_MS, then visible for HAT_BLINK_MS, repeating from the moment it is put on
 const hatPhaseHidden = (t0, now) => ((now - t0) % (HAT_HIDE_MS + HAT_BLINK_MS) + HAT_HIDE_MS + HAT_BLINK_MS) % (HAT_HIDE_MS + HAT_BLINK_MS) < HAT_HIDE_MS;
@@ -1777,7 +1777,7 @@ function copy(text) { try { navigator.clipboard.writeText(text).catch(() => fall
 
 /* ================= HOST SIMULATION ================= */
 // Combat/status fields on every sim player. st: healthy | injured | downed | carried | hooked | dead (killer stays 'healthy' forever).
-function resetCombat(p) { p.adrDown = null; p.heal = false; p.healMs = 0; p.healOn = false; p.healRate = 0; p.healPing = 0; p.lk = -1; p.lkT = 0; p.k7OpenAt = 0; p.st = 'healthy'; p.injAt = 0; p.mods = []; p.cd = p.wind = p.pickupImmuneUntil = 0; p.bleedUsed = 0; p.healN = 0; p.hlAt = 0; p.carry = p.carriedBy = null; p.hold = false; p.hookIdx = -1; p.hookEnd = 0; p.sentHook = -1; p.sentEnd = 0; p.udC = null; p.udMs = 0; p.prog = 0; p.rpOn = false; p.task = -1; p.rep = p.kick = false; p.kickT = 0; p.kickGen = -1; p.esc = false; p.gateT = 0; p.hookCount = 0; p.hkS = 0; p.h2 = 0; p.udn = 0; p.pot = p.potAt = 0; p.ddOn = p.ddInit = 0; p.ddV = 0; p.ddTapAt = 0; p.item = null; p.hatLeft = 0; p.hatRate = 1; p.hatWork = false; p.adrEnd = 0; p.snakeEnd = 0; p.ubUsed = 0; p.ubAt = 0; p.ubHook = 0; p.dv = 0; p.gscPend = null; p.gscAcc = 0; p.gscStall = 0; p.gscG = p.gscH = 0; p.rpMul = 1; p.camp = p.selfP = 0; p.campC = p.campSP = -1; p.campSentAt = 0; p.slideUntil = 0; p.slickImm = 0; p.frogEnd = 0; p.frogMsgAt = 0; p.ldx = p.ldy = 0; p.ch = p.role === 'killer' ? 0 : dfltCh(p.id); }
+function resetCombat(p) { p.adrDown = null; p.heal = false; p.healMs = 0; p.healOn = false; p.healRate = 0; p.healPing = 0; p.lk = -1; p.lkT = 0; p.k7OpenAt = 0; p.st = 'healthy'; p.injAt = 0; p.mods = []; p.cd = p.wind = p.pickupImmuneUntil = 0; p.bleedUsed = 0; p.healN = 0; p.hlAt = 0; p.carry = p.carriedBy = null; p.hold = false; p.hookIdx = -1; p.hookEnd = 0; p.sentHook = -1; p.sentEnd = 0; p.udC = null; p.udMs = 0; p.prog = 0; p.rpOn = false; p.task = -1; p.rep = p.kick = false; p.kickT = 0; p.kickGen = -1; p.esc = false; p.gateT = 0; p.hookCount = 0; p.hkS = 0; p.h2 = 0; p.udn = 0; p.pot = p.potAt = 0; p.ddOn = p.ddInit = 0; p.ddV = 0; p.ddTapAt = 0; p.item = null; p.hatLeft = 0; p.hatRate = 1; p.hatWork = false; p.adrEnd = 0; p.snakeEnd = 0; p.ubUsed = 0; p.ubAt = 0; p.ubHook = 0; p.dv = 0; p.rc = 0; p.gscPend = null; p.gscAcc = 0; p.gscStall = 0; p.gscG = p.gscH = 0; p.rpMul = 1; p.camp = p.selfP = 0; p.campC = p.campSP = -1; p.campSentAt = 0; p.slideUntil = 0; p.slickImm = 0; p.frogEnd = 0; p.frogMsgAt = 0; p.ldx = p.ldy = 0; p.ch = p.role === 'killer' ? 0 : dfltCh(p.id); }
 function addPlayer(name, connId, token, host) {
   let id = 0; while (HP.has(id)) id++;
   const used = new Set([...HP.values()].map(p => p.color));
@@ -3014,7 +3014,7 @@ function botGen(p, dt, now) {   // debug (autogen): this bot repairs a random op
 const POT = { sig: '', at: 0 };
 function potStep(now) {   // host: tell everyone each holder's bar (0..1) when it changes (throttled), so the bar above their head is visible to all
   if (!S.perk.on) return;   // (the banked bar never fades: it stays until it fills and lands on a generator)
-  const l = []; for (const q of HP.values()) if (q.pot > 0) l.push([q.id, Math.round(q.pot / CFG.PK_POT_CAP * 50) / 50]); else if (q.dv > 0) l.push([q.id, Math.round(Math.min(1, q.dv / CFG.PK_DEL_FILL_MS) * 50) / 50]);
+  const l = []; for (const q of HP.values()) if (q.pot > 0) l.push([q.id, Math.round(q.pot / CFG.PK_POT_CAP * 50) / 50]); else if (q.dv > 0) l.push([q.id, Math.round(Math.min(1, q.dv / CFG.PK_DEL_FILL_MS) * 50) / 50]); else if (q.rc > 0) l.push([q.id, Math.round(Math.min(1, q.rc / CFG.PK_RC_MS) * 50) / 50]);
   const sig = l.map(e => e[0] + ':' + e[1]).join(','); if (!((sig !== POT.sig && now - POT.at >= 120) || (sig && now - POT.at > 3000))) return;
   POT.sig = sig; POT.at = now; const m = { t: 'pot', v: l }; T.broadcast(m); applyPot(m);
 }
@@ -3093,14 +3093,25 @@ function gscApply(p, k, res, now, pe) {
   else { const v = HP.get(pe.tid); if (v && healSt(v.st)) { v.healMs = Math.max(0, (v.healMs || 0) - CFG.GSC_HEAL_LOSS * healCost(v)); sendHl(v); if (!hatHid(p, now)) healPing(v, [p], now); } }
   msgTo(p, 'Skill check missed!');
 }
-function dvAdd(q, ms, now) {   // DELIVERANCE: working fills the holder's bar; when full a random item lands next to them
-  if (!q || !hasPerk(q.id, 'deliverance')) return;
-  q.dv = (q.dv || 0) + ms; if (q.dv < CFG.PK_DEL_FILL_MS) return;
-  q.dv = 0; if (!itemPoolIdx().length) return;
+function dropNear(q, ti, now) {   // a drop of item type ti lands next to survivor q (free spot, never inside a wall or generator); used by DELIVERANCE and the ITEM-PERK RECHARGE
   let pos = null; const a0 = Math.random() * TAU;
   for (let n = 0; n < 16 && !pos; n++) { const a = a0 + n * TAU / 16, x = q.x + Math.cos(a) * CFG.PK_DEL_DIST, y = q.y + Math.sin(a) * CFG.PK_DEL_DIST; if (x < 60 || y < 60 || x > MAP.w - 60 || y > MAP.h - 60) continue; let ok = true; for (const w of MAP.walls) if (boxDist(x, y, w) < 26) { ok = false; break; } if (ok) for (const b of GEN_BOX) if (boxDist(x, y, b) < 26) { ok = false; break; } if (ok) pos = [Math.round(x), Math.round(y)]; }
   if (!pos) pos = [Math.round(q.x), Math.round(q.y)];
-  DR.list.push({ id: DR.nid++, x: pos[0], y: pos[1], ti: dropType(), end: now + CFG.DROP_LIFE_MS }); woSend('dr');
+  DR.list.push({ id: DR.nid++, x: pos[0], y: pos[1], ti, end: now + CFG.DROP_LIFE_MS }); woSend('dr');
+}
+function rcAdd(q, ms, now) {   // ITEM-PERK RECHARGE (Magician's Hat / Blink / Nightmare Fuel / Smoke Bomb / Handsaw): repairing or healing fills the holder's bar; when it reaches PK_RC_MS, another of THEIR perk item drops next to them. The bar waits (keeps its progress) while an item is in hand and during LAST STAND
+  if (!q || q.role !== 'survivor' || !S.perk.on || q.item || EG.solo) return;
+  const pk = perkById(perkOf(q.id)); if (!pk || pk.type !== 'item' || !pk.item) return;
+  const ti = ITEMS.findIndex(x => x.id === pk.item); if (ti < 0) return;
+  q.rc = (q.rc || 0) + ms; if (q.rc < CFG.PK_RC_MS) return;
+  q.rc = 0; dropNear(q, ti, now);
+}
+function dvAdd(q, ms, now) {   // DELIVERANCE: working fills the holder's bar; when full a random item lands next to them (the same working time also feeds the item-perk recharge, rcAdd)
+  rcAdd(q, ms, now);
+  if (!q || !hasPerk(q.id, 'deliverance')) return;
+  q.dv = (q.dv || 0) + ms; if (q.dv < CFG.PK_DEL_FILL_MS) return;
+  q.dv = 0; if (!itemPoolIdx().length) return;
+  dropNear(q, dropType(), now);
 }
 function healStep(now, dtMs, killer) {   // every hunt tick: ally healing, the downed recover bar, and the bleed-out clock
   const R = CFG.HEAL_R + CFG.ACT_SLACK, maxN = Math.max(1, CFG.HEAL_MAX_HEALERS | 0), per = new Map();
@@ -5169,6 +5180,76 @@ function k2ArrowEl(dir) {   // dir 1 = next portal, -1 = previous portal
   document.body.appendChild(b); return (K2C[key] = b);
 }
 function k2ArrowsHide() { for (const k of ['arrow', 'arrowP']) { const el = K2C[k]; if (el && el.style.display !== 'none') el.style.display = 'none'; } }
+/* ---- Rift Walk map, Upside Down style: fleshy veined ground, charred walls, vein-links between the portals, petalled toothed rifts with a hot core, drifting spores ---- */
+const K2MAP_GREY = true;
+const K2MB = { c: null, key: '' };
+function k2MapBg(w, h, M, k) {   // static layer, cached per size: pixel-art flesh + glowing veins + the walls + vignette + frame
+  const key = w + 'x' + h + ':' + (M.walls ? M.walls.length : 0) + ':' + (M.structCount | 0); if (K2MB.c && K2MB.key === key) return K2MB.c;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  const S = 3, gw = Math.ceil(w / S), gh = Math.ceil(h / S), lo = document.createElement('canvas'); lo.width = gw; lo.height = gh;
+  const lg = lo.getContext('2d'), im = lg.createImageData(gw, gh), d = im.data;
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+    const n = ptFbm(x / 9, y / 9, 41), v = ptFbm(x / 7 + 30, y / 7, 77), v2 = ptFbm(x / 15 + 5, y / 15 + 60, 19);
+    const vein = Math.max(0, 1 - Math.abs(v - .5) * 10) * (.5 + v2), ex = (x / gw - .5) * 2, ey = (y / gh - .5) * 2, vg = Math.min(1, Math.hypot(ex, ey) * .78), dk = 1 - vg * .7;
+    let r = (20 + n * 30) * dk, gg = (5 + n * 8) * dk, b = (8 + n * 9) * dk; const a = vein * vein * (1 - vg * .55);
+    r += 85 * a; gg += 16 * a; b += 10 * a;
+    const i = (y * gw + x) * 4; d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = 255; }
+  lg.putImageData(im, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(lo, 0, 0, gw * S, gh * S);
+  for (let i = 0; i < 70; i++) { const x = ptHash(i, 1, 3) * w, y = ptHash(i, 2, 3) * h; g.fillStyle = 'rgba(200,110,70,' + (.1 + ptHash(i, 3, 3) * .18).toFixed(2) + ')'; g.fillRect(x | 0, y | 0, 2, 2); }   // ash flecks
+  const sc = M.structCount | 0;
+  (M.walls || []).forEach((q, i) => { const x = Math.round(q[0] * k), y = Math.round(q[1] * k), ww = Math.max(2, Math.round(q[2] * k)), hh = Math.max(2, Math.round(q[3] * k)), st = i < sc;
+    g.fillStyle = st ? '#2b0e0b' : '#3a150e'; g.fillRect(x, y, ww, hh);
+    g.fillStyle = st ? '#4a1a11' : '#5a2418'; g.fillRect(x, y, ww, 1); g.fillRect(x, y, 1, hh);   // lit top / left edge
+    g.fillStyle = '#0d0303'; g.fillRect(x, y + hh - 1, ww, 1); g.fillRect(x + ww - 1, y, 1, hh);   // shadowed bottom / right edge
+    if (st) { g.fillStyle = 'rgba(168,90,48,.22)'; g.fillRect(x + 1, y + 1, Math.max(1, ww - 2), 1); } });
+  const vgr = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .72); vgr.addColorStop(0, 'rgba(0,0,0,0)'); vgr.addColorStop(1, 'rgba(0,0,0,.7)'); g.fillStyle = vgr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#4a1a11'; g.lineWidth = 2; g.strokeRect(6, 6, w - 12, h - 12);   // inner frame with ember corner studs
+  g.fillStyle = '#a85a30'; [[6, 6], [w - 10, 6], [6, h - 10], [w - 10, h - 10]].forEach(q => g.fillRect(q[0] - 1, q[1] - 1, 5, 5));
+  K2MB.c = c; K2MB.key = key; return c;
+}
+function k2MapPortal(g, x, y, cur, blk, now, pu, u, seed) {   // one rift: glow, breathing petals, dark lip, ringed maw with teeth, hot core
+  const R = (cur ? 14 : 11) * u, rot = seed * 1.7 + (cur ? now / 1800 : Math.sin(now / 1400 + seed) * .12);
+  if (!blk) { const gr = g.createRadialGradient(x, y, R * .3, x, y, R * 2.8); gr.addColorStop(0, 'rgba(255,96,40,' + ((cur ? .55 : .3) * (.7 + .3 * pu)).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(120,10,20,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R * 2.8, 0, TAU); g.fill(); }
+  const N = 8; g.lineWidth = 1.5;
+  for (let i = 0; i < N; i++) { const a = rot + i * TAU / N, br = 1 + (blk ? 0 : .14 * Math.sin(now / 320 + i * 1.3 + seed)), L = R * (blk ? .72 : 1.02) * br;
+    g.save(); g.translate(x + Math.cos(a) * L * .92, y + Math.sin(a) * L * .92); g.rotate(a); g.fillStyle = blk ? '#33333a' : cur ? '#a85a30' : (i & 1 ? '#66271a' : '#85361f'); g.strokeStyle = '#150505';
+    g.beginPath(); g.ellipse(0, 0, R * .62 * br, R * .24, 0, 0, TAU); g.fill(); g.stroke();
+    if (!blk) { g.fillStyle = 'rgba(255,170,110,.35)'; g.fillRect(-R * .3, -R * .1, R * .38, 1.5); }   // wet highlight
+    g.restore(); }
+  g.fillStyle = blk ? '#1d1d22' : '#230a09'; g.strokeStyle = blk ? '#4a4a52' : '#4a1a11'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R * .86, 0, TAU); g.fill(); g.stroke();   // the lip
+  g.fillStyle = '#0c0004'; g.beginPath(); g.arc(x, y, R * .66, 0, TAU); g.fill();   // the maw
+  if (!blk) {
+    g.fillStyle = '#eadfc9'; const T = 10;
+    for (let i = 0; i < T; i++) { const a = rot * .5 + i * TAU / T, bx = x + Math.cos(a) * R * .66, by = y + Math.sin(a) * R * .66, tx = x + Math.cos(a) * R * .44, ty = y + Math.sin(a) * R * .44, pa = a + Math.PI / 2, pw = R * .09;
+      g.beginPath(); g.moveTo(bx + Math.cos(pa) * pw, by + Math.sin(pa) * pw); g.lineTo(bx - Math.cos(pa) * pw, by - Math.sin(pa) * pw); g.lineTo(tx, ty); g.closePath(); g.fill(); }   // teeth
+    const cr = R * (.3 + .06 * pu), gr = g.createRadialGradient(x, y, 0, x, y, cr); gr.addColorStop(0, cur ? '#fff3c4' : PT_CORE[0]); gr.addColorStop(.45, PT_CORE[1]); gr.addColorStop(1, 'rgba(110,40,24,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, cr, 0, TAU); g.fill();
+  } else { g.strokeStyle = '#8a8a95'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - R * .38, y - R * .38); g.lineTo(x + R * .38, y + R * .38); g.moveTo(x + R * .38, y - R * .38); g.lineTo(x - R * .38, y + R * .38); g.stroke(); }   // sabotaged: dead grey rift with a crack
+  if (cur) { g.save(); g.strokeStyle = '#ffb13a'; g.lineWidth = 2; g.setLineDash([4, 5]); g.lineDashOffset = -now / 55; g.beginPath(); g.arc(x, y, R * 1.85 + 2.5 * pu, 0, TAU); g.stroke(); g.restore(); }
+}
+function k2MapDraw(g, w, h, k, M, J, now) {
+  g.clearRect(0, 0, w, h); g.drawImage(k2MapBg(w, h, M, k), 0, 0);
+  const hs = M.hooks || [], pu = .5 + .5 * Math.sin(now / 260), u = Math.max(.85, Math.min(1.3, w / 600)), ch = k2Chain(hs), P = hs.map(q => [q[0] * k, q[1] * k]), BL = hs.map((q, i) => K2MAP_GREY || k2PortalBlocked(i));   // K2MAP_GREY: the grey 'sabotaged' look is the base for the map, normal and sabotaged alike (set false to get the glowing portals back)
+  g.lineCap = 'round';
+  hs.forEach((q, i) => {   // veins linking each portal to the next one of the chain
+    const t = ch[i]; if (t == null || t < 0 || t === i || !P[t]) return;
+    const a = P[i], b = P[t], dead = BL[i] || BL[t], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, off = L * .16 * (i & 1 ? 1 : -1) + 5 * Math.sin(now / 900 + i);
+    const cx = mx - dy / L * off, cy = my + dx / L * off, path = () => { g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(cx, cy, b[0], b[1]); };
+    g.strokeStyle = dead ? 'rgba(50,50,56,.7)' : 'rgba(40,6,10,.85)'; g.lineWidth = 6 * u; path(); g.stroke();
+    g.strokeStyle = dead ? 'rgba(90,90,98,.6)' : '#66271a'; g.lineWidth = 3 * u; path(); g.stroke();
+    if (!dead) { g.strokeStyle = 'rgba(255,130,90,' + (.35 + .3 * pu).toFixed(2) + ')'; g.lineWidth = 1; path(); g.stroke();
+      const f = ((now / 1700) + i * .37) % 1, e = 1 - f, sx = e * e * a[0] + 2 * e * f * cx + f * f * b[0], sy = e * e * a[1] + 2 * e * f * cy + f * f * b[1], gr = g.createRadialGradient(sx, sy, 0, sx, sy, 7 * u);
+      gr.addColorStop(0, 'rgba(255,230,170,.95)'); gr.addColorStop(1, 'rgba(255,90,40,0)'); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, 7 * u, 0, TAU); g.fill(); }   // a spark crawling along the vein
+  });
+  hs.forEach((q, i) => { if (i !== J.tv) k2MapPortal(g, P[i][0], P[i][1], false, BL[i], now, pu, u, i); });
+  if (hs[J.tv]) { k2MapPortal(g, P[J.tv][0], P[J.tv][1], true, BL[J.tv], now, pu, u, J.tv); g.fillStyle = '#ffe08a'; g.font = (Math.max(8, 9 * u) | 0) + "px 'DBD Mini','Courier New',monospace"; g.textAlign = 'center'; g.fillText('YOU', P[J.tv][0], P[J.tv][1] - 14 * u * 1.9 - 3); }
+  for (let i = 0; i < 40; i++) {   // spores drifting up out of the rifts
+    const sp = 14 + ptHash(i, 4, 9) * 26, life = ((now / 1000 * sp + ptHash(i, 5, 9) * h) % (h + 20)), y = h - life, x = ptHash(i, 6, 9) * w + Math.sin(now / 1300 + i * 2.1) * 10, al = Math.max(0, Math.min(1, life / 40, (h - life) / 60)) * (.25 + ptHash(i, 7, 9) * .5);
+    g.fillStyle = (i % 3 ? 'rgba(255,170,100,' : 'rgba(235,225,200,') + al.toFixed(3) + ')'; const s = 1 + (i % 4 === 0 ? 1 : 0); g.fillRect(x | 0, y | 0, s, s); }
+  const tb = g.createLinearGradient(0, 0, 0, 40); tb.addColorStop(0, 'rgba(4,0,2,.85)'); tb.addColorStop(1, 'rgba(4,0,2,0)'); g.fillStyle = tb; g.fillRect(0, 0, w, 40);
+  const fl = .85 + .15 * Math.sin(now / 90) * Math.sin(now / 370), fs = Math.max(11, Math.min(18, w / 34)) | 0;
+  g.textAlign = 'center'; g.save(); g.shadowColor = 'rgba(255,50,40,.9)'; g.shadowBlur = 10; g.fillStyle = 'rgba(255,106,90,' + fl.toFixed(2) + ')'; g.font = fs + "px 'DBD Pixel','Press Start 2P','Courier New',monospace"; g.fillText('RIFT WALK', w / 2, fs + 6); g.restore();
+  g.fillStyle = 'rgba(230,200,180,.8)'; g.font = Math.max(9, fs - 6) + "px 'DBD Mini','Courier New',monospace"; g.fillText('choose the portal to come out of', w / 2, fs + 6 + Math.max(11, fs - 3));
+}
 const K2M = { el: null, last: 0, sig: '' };
 function k2MapStep(now, show) {   // Rift Walk: while he is inside the portal network a big map shows every portal; tapping one makes him come out of it
   let el = K2M.el;
@@ -5176,7 +5257,7 @@ function k2MapStep(now, show) {   // Rift Walk: while he is inside the portal ne
   const M = S.map, J = S.wo.k2; if (!M) return;
   if (!el) {
     el = K2M.el = document.createElement('canvas'); el.id = 'k2map';
-    el.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:41;border:2px solid rgba(255,90,100,.8);border-radius:8px;background:rgba(8,2,6,.88);box-shadow:0 0 24px rgba(200,30,45,.55);touch-action:manipulation;cursor:pointer';
+    el.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:41;border:3px solid #85361f;outline:2px solid #150505;border-radius:3px;background:#050102;box-shadow:0 0 30px rgba(190,40,30,.6),0 0 90px rgba(120,10,20,.45);image-rendering:pixelated;touch-action:manipulation;cursor:pointer';
     el.addEventListener('pointerdown', e => {
       e.preventDefault(); e.stopPropagation(); const Mp = S.map, hs = Mp && Mp.hooks, J2 = S.wo.k2; if (!hs || !J2 || J2.tv < 0) return;
       const r = el.getBoundingClientRect(), sx = r.width / Mp.w, cx = e.clientX - r.left, cy = e.clientY - r.top; let bi = -1, bd = 1e9;
@@ -5187,18 +5268,10 @@ function k2MapStep(now, show) {   // Rift Walk: while he is inside the portal ne
   }
   el.style.display = 'block';
   const w = Math.round(Math.min(innerWidth * .86, innerHeight * .74 * M.w / M.h)), h = Math.round(w * M.h / M.w);
-  const sig = w + 'x' + h + ':' + J.tv + ':' + (now / 120 | 0) + ':' + (SBH.length ? 1 : 0);
+  const sig = w + 'x' + h + ':' + J.tv + ':' + (now / 50 | 0) + ':' + (SBH.length ? 1 : 0);
   if (sig === K2M.sig) return; K2M.sig = sig;
   if (el.width !== w || el.height !== h) { el.width = w; el.height = h; el.style.width = w + 'px'; el.style.height = h + 'px'; }
-  const g = el.getContext('2d'), k = w / M.w; g.clearRect(0, 0, w, h);
-  const sc = M.structCount | 0; M.walls.forEach((q, i) => { g.fillStyle = i < sc ? 'rgba(212,217,230,.9)' : 'rgba(150,126,106,.6)'; g.fillRect(q[0] * k, q[1] * k, Math.max(1, q[2] * k), Math.max(1, q[3] * k)); });
-  const pu = .5 + .5 * Math.sin(now / 200);
-  (M.hooks || []).forEach((q, i) => {
-    const x = q[0] * k, y = q[1] * k, cur = i === J.tv, blk = k2PortalBlocked(i), r = cur ? 9 : 7;
-    g.lineWidth = 2; g.strokeStyle = blk ? 'rgba(140,140,150,.8)' : cur ? '#ffe08a' : 'rgba(255,120,120,' + (.6 + .3 * pu).toFixed(2) + ')'; g.beginPath(); g.arc(x, y, r + 4 + (cur ? 3 * pu : 0), 0, TAU); g.stroke();
-    g.fillStyle = blk ? '#6b6b75' : cur ? '#ff9a3a' : '#d1454f'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-  });
-  g.fillStyle = '#ffe3e0'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.fillText('Choose the portal to come out of', w / 2, 18);
+  const g = el.getContext('2d'), k = w / M.w; k2MapDraw(g, w, h, k, M, J, now);
 }
 function k2ArrowStep(now, me, k) {   // every frame: TWO arrows next to the TV he is in, one pointing at the next TV of the chain, one at the previous TV (hidden while leaving / for everybody else)
   const J = S.wo.k2, hs = S.map && S.map.hooks;
@@ -7999,7 +8072,7 @@ const ITEM_INFO = {
   nightmare: 'Give your enemies nightmares, deafening them and limiting their vision.',
   hat: 'Become invisible, repairing generators and unhooking teammates drains it faster',
   smokebomb: 'Throw a smoke cloud that blocks sight for a while. Only with survivor perks on, from the Smoke Bomb perk.',
-  handsaw: 'Use it next to a hook and move the saw back and forth to cut through the chain. When the killer tries to hang someone on it, they drop and the hook is disabled for 12 s. Only with survivor perks on, from the Handsaw perk.'
+  handsaw: 'Use it next to a hook and move the saw back and forth to cut through the chain. When the killer tries to hang someone on it, they drop and the hook is disabled for 20 s. Only with survivor perks on, from the Handsaw perk.'
 };
 const INFO_GUIDE = [
   ['SURVIVORS', '#3fe8d2', [
@@ -9741,11 +9814,11 @@ function drawTkWisps(now, me, vw, vh, role, vId) {   // (name kept: now draws th
 function drawPotBars(now, me, vw, vh, role, vId) {
   if (S.phase !== 'hunt' || !S.pot) return;
   for (const id in S.pot) {
-    const f = S.pot[id], pid = +id; if (!(f > 0) || (!hasPerk(pid, 'potential') && !hasPerk(pid, 'deliverance'))) continue; if (pid !== S.me) continue;   // DELIVERANCE / POTENTIAL: only the holder sees their own bar const st = effSt(pid); if (st !== 'healthy' && st !== 'injured') continue;
+    const f = S.pot[id], pid = +id; if (!(f > 0) || (!hasPerk(pid, 'potential') && !hasPerk(pid, 'deliverance') && !perkItemOf(perkById(perkOf(pid))))) continue; if (pid !== S.me) continue;   // DELIVERANCE / POTENTIAL: only the holder sees their own bar const st = effSt(pid); if (st !== 'healthy' && st !== 'injured') continue;
     const q = posOf(pid); if (!q || Math.abs(q[0] - me[0]) > vw / 2 + 60 || Math.abs(q[1] - me[1]) > vh / 2 + 80 || !canSee(role, vId, pid)) continue;
-    const n = 10, full = Math.round(f * n), x = Math.round(q[0]) - 16, y = Math.round(q[1]) - 58; ctx.save(); ctx.globalAlpha = 1;
+    const n = 10, full = Math.round(f * n), x = Math.round(q[0]) - 16, y = Math.round(q[1]) - 58, ri = perkItemOf(perkById(perkOf(pid))); ctx.save(); ctx.globalAlpha = 1;
     ctx.fillStyle = '#0a0b14'; ctx.fillRect(x, y, 33, 7); ctx.fillStyle = '#2a2f45'; ctx.fillRect(x + 1, y + 1, 31, 5);   // frame + empty track
-    for (let i = 0; i < full; i++) { ctx.fillStyle = hasPerk(pid, 'deliverance') ? '#5dff7a' : '#ffd27a'; ctx.fillRect(x + 2 + i * 3, y + 2, 2, 3); }   // cells
+    for (let i = 0; i < full; i++) { ctx.fillStyle = hasPerk(pid, 'deliverance') ? '#5dff7a' : ri ? ri.col : '#ffd27a'; ctx.fillRect(x + 2 + i * 3, y + 2, 2, 3); }   // cells
     ctx.restore();
   }
 }
@@ -13129,6 +13202,7 @@ function perkActiveNow(id, now) {   // the perk icon glows while the perk is doi
   if (id === 'altruism') return S.phase === 'hunt' && ctxHeld && ctxKind === ctxHeldKind && (ctxHeldKind === 'heal' || ctxHeldKind === 'rescue') && (st === 'healthy' || st === 'injured');   // while I heal or unhook
   if (id === 'unbreakablewill') { const f = S.fx2[S.me]; return !!f && f.ubglow > now; }   // while I am about to get up
   if (id === 'deliverance') return S.phase === 'hunt' && ctxHeld && ctxKind === ctxHeldKind && (ctxHeldKind === 'heal' || ctxHeldKind === 'repair') && (st === 'healthy' || st === 'injured');   // while my work fills the bar
+  if (['magicianshat', 'blink', 'nightmarefuel', 'smokebombperk', 'sabotage'].includes(id) && !S.item) return S.phase === 'hunt' && ctxHeld && ctxKind === ctxHeldKind && (ctxHeldKind === 'heal' || ctxHeldKind === 'repair') && (st === 'healthy' || st === 'injured');   // item perks: glows while my work fills the recharge bar (empty hands)
   if (id === 'sabotage') { const mq = posOf(S.me); return S.phase === 'hunt' && S.item === 'handsaw' && (st === 'healthy' || st === 'injured') && !!mq && (S.map.hooks || []).some((h, i) => !hookUsed(i) && !sawShrine(i) && Math.hypot(h[0] - mq[0], h[1] - mq[1]) <= CFG.PK_SAB_R);   // glows while I hold the Handsaw next to a hook
   }
   if (id === 'bonded') { const f = S.fx2[S.me]; return !!f && f.bondg > now; }   // 1 s before the reveal and during it
@@ -14386,6 +14460,7 @@ function tuneNumWord(n) { n = n | 0; return ['zero', 'one', 'two', 'three', 'fou
   P("altruism", "Altruism", "pk.altruism.unhook", "Unhook speed", "Speed of your unhooks (2 = twice as fast)", "mult", 1, 3, 0.05, () => CFG.PK_ALT_UNHOOK, v => { CFG.PK_ALT_UNHOOK = v; });
   P("unbreakablewill", "Tenacity", "pk.unbreakablewill.ms", "Get-up time", "How long after the first time you are downed before you stand up injured (seconds)", "ms", 250, 20000, 250, () => CFG.PK_UB_MS, v => { CFG.PK_UB_MS = v; });
   P("unbreakablewill", "Tenacity", "pk.unbreakablewill.camp", "Hook self-fill time", "On your FIRST hook the camp meter fills by itself over this long, even if the killer is far away (seconds). 0 = off", "ms", 0, 60000, 500, () => CFG.PK_UB_CAMP_MS, v => { CFG.PK_UB_CAMP_MS = v; });
+  P("magicianshat", "Magician's Hat", "pk.itemrc.ms", "Recharge time (all item perks)", "Seconds of repairing or healing (with empty hands) before another of your perk item drops next to you - Magician's Hat, Blink, Nightmare Fuel, Smoke Bomb and Handsaw all use this one value", "ms", 5000, 180000, 1000, () => CFG.PK_RC_MS, v => { CFG.PK_RC_MS = v; });
   P("deliverance", "Deliverance", "pk.deliverance.fill", "Bar fill time", "Seconds of healing or repairing needed to fill the bar and drop an item (seconds)", "ms", 2000, 120000, 500, () => CFG.PK_DEL_FILL_MS, v => { CFG.PK_DEL_FILL_MS = v; });
   P("deliverance", "Deliverance", "pk.deliverance.dist", "Item distance", "How far from you the item lands (units)", "num", 20, 200, 5, () => CFG.PK_DEL_DIST, v => { CFG.PK_DEL_DIST = v; });
   P("lastlight", "Last Light", "pk.lastlight.blind", "Blind time", "How long the thrown Holy Light blinds the killer (seconds)", "ms", 200, 15000, 100, () => CFG.PK_LL_BLIND_MS, v => { CFG.PK_LL_BLIND_MS = v; });
@@ -14562,7 +14637,7 @@ function tuneNumWord(n) { n = n | 0; return ['zero', 'one', 'two', 'three', 'fou
   TUNE.addCfg("Perks", 'Long Last Twin', 'PK_TWIN_REVEAL_MS', 'Twin reveal time', { id: 'pk.longlasttwin.reveal', perk: 'longlasttwin', desc: 'How long the killer sees the other twin after one twin is hit (seconds)', kind: 'ms', min: 1000, max: 30000, step: 500, unit: '' });
   TUNE.addCfg("Perks", 'Suffering', 'PK_SUF_SPEED', 'Suffering speed', { id: 'pk.suffering.speed', perk: 'suffering', desc: 'Permanent running speed multiplier (1.075 = 7.5% faster)', kind: 'mult', min: 1, max: 1.5, step: 0.005, unit: '' });
   TUNE.addCfg("Perks", 'Suffering', 'PK_SUF_HOOKS', 'Suffering hook states', { id: 'pk.suffering.hooks', perk: 'suffering', desc: 'Hook states before the hook kills (normal survivors have 2)', kind: 'num', min: 2, max: 6, step: 1, unit: '' });
-  TUNE.addCfg("Perks", 'Long Last Twin', 'PK_TWIN_R', 'Twin closeness', { id: 'pk.longlasttwin.r', perk: 'longlasttwin', desc: 'How close the twins must be (0 = same as Telekinetic reach)', kind: 'num', min: 0, max: 1000, step: 10, unit: 'units' });
+  TUNE.addCfg("Perks", 'Long Last Twin', 'PK_TWIN_R', 'Twin closeness', { id: 'pk.longlasttwin.r', perk: 'longlasttwin', desc: 'How close the twins must be (0 = default range, separate from Telekinetic)', kind: 'num', min: 0, max: 1000, step: 10, unit: 'units' });
   TUNE.addCfg("Perks", 'Demonic Deal', 'PK_DD_DECAY_MS', 'Totem bar drain time', { id: 'pk.demonicdeal.decay', perk: 'demonicdeal', desc: 'Time for a full totem bar to run empty', kind: 'ms', min: 10000, max: 300000, step: 1000, unit: '' });
   TUNE.addCfg("Perks", 'Demonic Deal', 'PK_DD_SLOW', 'Drain when not free', { id: 'pk.demonicdeal.slow', perk: 'demonicdeal', desc: 'Drain speed while downed, carried or hooked (0.05 = 5%)', kind: 'num', min: 0.01, max: 1, step: 0.01, unit: 'x' });
   TUNE.addCfg("Perks", 'Demonic Deal', 'PK_DD_TAP', 'Bar per totem tap', { id: 'pk.demonicdeal.tap', perk: 'demonicdeal', desc: 'Bar (0 to 1) restored by each tap on the totem', kind: 'num', min: 0.01, max: 1, step: 0.01, unit: '' });
