@@ -672,7 +672,7 @@ html #k5c b{font-size:8px;line-height:9px;letter-spacing:.02em}
 <script>
 'use strict';
 /* ================= CONFIG (all tunables here) ================= */
-const GAME_VERSION = 43;                 // bump when a change breaks compatibility
+const GAME_VERSION = 45;                 // bump when a change breaks compatibility
 
 const CODE_CHARS   = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CFG = {
@@ -691,7 +691,7 @@ const CFG = {
   // ---- survivor perks (host setting "Survivor perks"; every number here is a starting guess, tune freely) ----
   PK_KILLER_MS: 20000, PK_CHAR_MS: 10000, PK_PICK_MS: 10000,   // perks ON, pre-match: the killer has PK_KILLER_MS for the character; survivors have PK_CHAR_MS for the character, then PK_PICK_MS for the perk (parallel, they end together)
   PK_LL_BLIND_MS: 1500, PK_LL_AB_MS: 3000, PK_LL_GLOW_MS: 3000, PK_LL_VIS: 1.15, PK_GP_SPD_MULT: 1.2, PK_GP_SPD_MS: 3000, PK_GP_GLOW_MS: 3000, PK_ALT_GIVE: 1.4, PK_ALT_UNHOOK: 2, PK_UB_MS: 1000, PK_UB_CAMP_MS: 20000, PK_DEL_FILL_MS: 25000, PK_DEL_DIST: 55, PK_RC_MS: 50000, GSC_CHANCE_GEN: 0.08, GSC_CHANCE_HEAL: 0.08, GSC_ZONE: 0.18, GSC_GREAT: 0.03, GSC_REV_MS: 1100, GSC_DELAY_MS: 400, GSC_GEN_LOSS: 5, GSC_HEAL_LOSS: 0.05, GSC_GEN_BONUS: 1, GSC_HEAL_BONUS: 0.01, GSC_STALL_MS: 2000,   // SKILL CHECKS (repair / heal), DBD numbers: a roll every second of work (8%); success zone = GSC_ZONE of the dial (GSC_GREAT of it is the white great zone); one full turn takes GSC_REV_MS after a GSC_DELAY_MS pause; a miss costs GSC_GEN_LOSS % of the generator / GSC_HEAL_LOSS of the heal bar, pings the killer and stops that survivor working for GSC_STALL_MS; a great check adds a little progress
-  PK_REACT_MULT: 1.2, PK_REACT_MS: 2000, PK_POT_CAP: 25, PK_POT_HI: 75, PK_POT_BONUS: .3, PK_REFORM_CD_MS: 50000, PK_REFORM_INV_MS: 1000, PK_REFORM_GLOW_MS: 3000, PK_SAB_CD_MS: 30000, PK_SAB_DIS_MS: 20000, PK_SAB_KMULT: 3, PK_SAB_GLOW_MS: 3000, PK_SAB_R: 96,   // Sabotage: holder cooldown after a success (ready from the start) / how long a sabotaged hook stays off / how long a missed check marks the holder to the killer / killer hand-repair speed multiplier / icon glow / reach to a hook
+  PK_REACT_MULT: 1.2, PK_REACT_MS: 2000, PK_POT_CAP: 25, PK_POT_START: .6, PK_POT_HI: 75, PK_POT_BONUS: .3, PK_REFORM_CD_MS: 50000, PK_REFORM_INV_MS: 1000, PK_REFORM_GLOW_MS: 3000, PK_SAB_CD_MS: 30000, PK_SAB_DIS_MS: 20000, PK_SAB_KMULT: 3, PK_SAB_GLOW_MS: 3000, PK_SAB_R: 96,   // Sabotage: holder cooldown after a success (ready from the start) / how long a sabotaged hook stays off / how long a missed check marks the holder to the killer / killer hand-repair speed multiplier / icon glow / reach to a hook
     PK_BOND_EVERY_MS: 7000, PK_BOND_SURV_MS: 1500, PK_BOND_KILL_MS: 1000, PK_BOND_GAP_MS: 3000, PK_BOND_WARN_MS: 1000,   // Reforming: ONE cooldown after each use (starts ready) / icon glow after using it. Bonded (alternating, never at the same time): first wait PK_BOND_EVERY_MS, then the HOLDER sees the killer for PK_BOND_SURV_MS, PK_BOND_GAP_MS of pause, then the KILLER sees the holder for PK_BOND_KILL_MS, PK_BOND_GAP_MS of pause, and round again; the icon glows from PK_BOND_WARN_MS before each reveal until it ends
     // Last Light: blind time (ms) / ability-lock time (ms) of its thrown Holy Light / icon glow after it is thrown (ms) / the holder's ambient vision multiplier (+15%); Reaction: speed multiplier and duration (ms) after leaving a generator / an unhook or using the block / break button; Potential: the bar's size, as % of one generator (dumped on the generator the moment it is full) / a generator at or above this % takes the holder's repair directly, and the holder banks BONUS (10%) of that repair on top
   PK_TK_MULT: 2,   // Telekinetic: repair / unhook reach x this (2x)
@@ -969,7 +969,7 @@ const ITEM_POOL_PERKS = ['trap', 'flashbang', 'snakeoil', 'decoy'];   // survivo
 const PK_COL = { passive: '#5db8ff', special: '#ffa94d', item: '#c58bff' }, PK_TYPE = { passive: 'Passive', special: 'Special', item: 'Item' };
 const PERKS = [
   { id: 'telekinetic', name: 'Telekinetic', type: 'passive', desc: "Repair generators and unhook survivors from much farther away, but only while standing still.", implemented: true },
-  { id: 'potential', name: 'Potential', type: 'passive', desc: "Store generator fixing progress to prevent loss from kicks.", implemented: true },
+  { id: 'potential', name: 'Potential', type: 'passive', desc: "Start with banked progress. Store generator fixing progress to prevent loss from kicks.", implemented: true },
   { id: 'lastlight', name: 'Last Light', type: 'passive', desc: "When hit or hooked, you throw a Holy Light at the killer. You also see further.", implemented: true },
   { id: 'groupproject', name: 'Group Project', type: 'passive', desc: "When you heal someone or someone heals you, both of you are healed, and finishing the heal gives you both a brief speed boost.", implemented: true },
   { id: 'reaction', name: 'Reaction', type: 'passive', desc: "Get a brief speed boost after completing or leaving any action.", implemented: true },
@@ -981,11 +981,11 @@ const PERKS = [
   { id: 'longlasttwin', name: 'Long Last Twin', type: 'special', desc: "Linked to a teammate: when one of you is hit, the killer sees the other for 20 seconds. You repair, heal and see better when close.", implemented: true, maxHolders: 1, offerChance: .5 },
   { id: 'demonicdeal', name: 'Demonic Deal', type: 'special', desc: "Enchant a totem to gain better repairs, and make your generator unkickable. Failing to enchant will be fatal.", implemented: true },
   { id: 'suffering', name: 'Suffering', type: 'special', desc: "You can no longer be healed from injured, but you always see the nearest usable barricade, run faster and last an extra hook state.", implemented: true },
-  { id: 'magicianshat', name: "Magician's Hat", type: 'item', item: 'hat', desc: "Start with Magician's Hat; it can appear in drops. Increases team item drop rates. Repairing or healing for 50 s with empty hands drops another.", implemented: true },
-  { id: 'blink', name: 'Blink', type: 'item', item: 'teleport', desc: "Start with Blink; it can appear in drops. Increases team item drop rates. Repairing or healing for 50 s with empty hands drops another.", implemented: true },
-  { id: 'nightmarefuel', name: 'Nightmare Fuel', type: 'item', item: 'nightmare', desc: "Start with Nightmare Fuel; it can appear in drops. Increases team item drop rates. Repairing or healing for 50 s with empty hands drops another.", implemented: true },
-  { id: 'smokebombperk', name: 'Smoke Bomb', type: 'item', item: 'smokebomb', desc: "Start with Smoke Bomb; it can appear in drops. Increases team item drop rates. Repairing or healing for 50 s with empty hands drops another.", implemented: true },
-  { id: 'sabotage', name: 'Handsaw', type: 'item', item: 'handsaw', desc: "Start with a Handsaw; it can appear in drops. Increases team item drop rates. Repairing or healing for 50 s with empty hands drops another.", implemented: true }
+  { id: 'magicianshat', name: "Magician's Hat", type: 'item', item: 'hat', desc: "Start with Magician's Hat. It can appear in drops. Increases drop rates. Healing or repairing drops the item.", implemented: true },
+  { id: 'blink', name: 'Blink', type: 'item', item: 'teleport', desc: "Start with Blink. It can appear in drops. Increases drop rates. Healing or repairing drops the item.", implemented: true },
+  { id: 'nightmarefuel', name: 'Nightmare Fuel', type: 'item', item: 'nightmare', desc: "Start with Nightmare Fuel. It can appear in drops. Increases drop rates. Healing or repairing drops the item.", implemented: true },
+  { id: 'smokebombperk', name: 'Smoke Bomb', type: 'item', item: 'smokebomb', desc: "Start with Smoke Bomb. It can appear in drops. Increases drop rates. Healing or repairing drops the item.", implemented: true },
+  { id: 'sabotage', name: 'Handsaw', type: 'item', item: 'handsaw', desc: "Start with Handsaw. It can appear in drops. Increases drop rates. Healing or repairing drops the item.", implemented: true }
 ];
 const HAT_HIDE_MS = 1500, HAT_BLINK_MS = 500;   // Magician's Hat: invisible for HAT_HIDE_MS, then visible for HAT_BLINK_MS, repeating from the moment it is put on
 const hatPhaseHidden = (t0, now) => ((now - t0) % (HAT_HIDE_MS + HAT_BLINK_MS) + HAT_HIDE_MS + HAT_BLINK_MS) % (HAT_HIDE_MS + HAT_BLINK_MS) < HAT_HIDE_MS;
@@ -2145,7 +2145,7 @@ function botK0Spot(kind) {   // a good open spot for a trap (kind 1) or the scan
     if (A.wise >= 1) { s = -1; for (const h of hot) { const d = Math.hypot(h[0] - x, h[1] - y);
         if (kind === 1) { s = Math.max(s, h[2] * (1 - Math.min(1, Math.abs(d - 175) / 170))); }   // traps ring the approach to a generator / hook (just outside the repair reach)
         else if (d > 130 && d < K0_R - 40 && losClear(x, y, h[0], h[1])) s = Math.max(s, h[2]); } }   // scanner: a spot that looks at a hot point
-    if (kind === 1) for (const t of K0.traps) if (Math.hypot(t.x - x, t.y - y) < 160) s -= 1.5;   // spread the traps out
+    if (kind === 1) for (const t of K0.traps) if (Math.hypot(t.x - x, t.y - y) < K0_TRAP_GAP) s -= 100;   // spread the traps out
     if (s > bs) { bs = s; best = [x, y]; } }
   return best;
 }
@@ -2597,6 +2597,7 @@ function pkStartItems(now) {   // host, the hunt begins: a survivor who chose an
   if (!S.perk.on) { for (const p of HP.values()) p.twin = 0; return; }
   for (const p of HP.values()) { p.bondAt = 0; p.bondW = 0; p.bondPh = 0; p.rfAt = 0; p.sbAt = 0; p.sb = false; p.sbBlk = false; p.sbSC = 0; p.sbr = false; p.bbAt = 0; p.bbOn = 0; p.bbW = []; p.bbNext = 0; p.bbSync = 0; p.bbRep = 0; p.jitEnd = 0; p.bbKind = ''; p.bbUsed = null; p.bbFrog = 0; p.bbVisEnd = 0; }   // Bonded: the cycle starts with the hunt; Reforming: starts fully charged
   try { twinSetup(); } catch (e) { console.warn('[twin]', e); }   // Long Last Twin: pick the partner
+  for (const p of HP.values()) if (p.role === 'survivor' && p.on && hasPerk(p.id, 'potential')) { p.pot = CFG.PK_POT_CAP * CFG.PK_POT_START; p.potAt = now; }   // POTENTIAL: the holder starts the hunt with their bar already PK_POT_START (60%) full
   for (const p of HP.values()) if (p.role === 'survivor' && p.on && p.st === 'healthy' && hasPerk(p.id, 'suffering')) { addMod(p, 'burst', CFG.INJURY_BURST_MULT, CFG.INJURY_BURST_MS, now); setSt(p, 'injured', { hit: 1 }); }   // SUFFERING: the holder takes a hit as the hunt begins: injured (cannot be healed), blood trail starts, hit flash + the normal injury speed burst (on top of Suffering's permanent speed boost)
   for (const p of HP.values()) { if (p.role !== 'survivor' || !p.on || p.item) continue; const pk = perkById(perkOf(p.id)); if (!pk || pk.type !== 'item' || !pk.item) continue;
     p.item = pk.item; p.ch = CFG.ITEM_CHARGES[pk.item] || 1; p.itemAt = now; sendItem(p); }
@@ -3536,9 +3537,9 @@ function hostAct(p, a, down, n) {   // validates range, state and cooldowns; cli
   if (a === 'disdone') { if (down && p.dsSC) { const ti = K0.traps.findIndex(t => t.id === p.dsSC), tt = ti >= 0 ? K0.traps[ti] : null; p.dsSC = 0; if (tt && Math.hypot(tt.x - p.x, tt.y - p.y) <= K0_DIS_R + 20) { K0.traps.splice(ti, 1); const kk = k0Player(); if (kk) msgTo(kk, 'A survivor defused your trap'); evSend({ k: 'puff', x: tt.x, y: tt.y, ti: 2 }); woSend('k0'); } } return; }   // both checks passed: the trap is gone for good
   if (a === 'discancel') { if (down && p.dsSC) { p.dsSC = 0; p.dmBlk = true; } return; }
   if (a === 'rbfail') { if (down && p.rmSC && K0.rb[p.rmSC]) { const r = K0.rb[p.rmSC]; if (r.pz) r.pz = Math.max(1, r.pz - K0_RBT_PEN); else r.end -= K0_RBT_PEN; woSend('k0'); } return; }   // a missed bar check on the rescuer's client
-  if (a === 'rbdone') { if (down && p.rmSC && K0.rb[p.rmSC]) { const q = HP.get(p.rmSC); delete K0.rb[p.rmSC]; p.rmSC = 0; if (q) msgTo(q, 'Reverse trap removed'); woSend('k0'); } return; }   // the 4 bar checks were passed on the rescuer's client
+  if (a === 'rbdone') { if (down && p.rmSC && K0.rb[p.rmSC]) { const q = HP.get(p.rmSC); delete K0.rb[p.rmSC]; p.rmSC = 0; if (q) msgTo(q, 'Reverse bear trap removed'); woSend('k0'); } return; }   // the 4 bar checks were passed on the rescuer's client
   if (a === 'rbcancel') { if (down && p.rmSC) { p.rmSC = 0; p.rmBlk = true; } return; }   // the rescuer pressed the X: stop; no auto-restart while the button stays held
-  if (a === 'rbtoff') { p.rm = !!down && p.role === 'survivor'; if (!p.rm) { p.rmT = 0; p.rmBlk = false; } return; }
+  if (a === 'rbtoff') { p.rm = !!down && p.role === 'survivor'; if (p.rm) { p.heal = false; p.rmBlk = false; if (p.rmSC && !K0.rb[p.rmSC]) p.rmSC = 0; } if (!p.rm) { p.rmT = 0; p.rmBlk = false; } return; }   // a new press starts clean: drops a leftover heal hold / stale target
   if (a === 'item') { if (down) useItem(p, performance.now()); return; }   // a single press, survivors only (checked in doorBreakSurv)
     // a single press, not held   // held flag; the hold timer runs in genStep
   if (!down || p.role !== 'killer') return;
@@ -4124,7 +4125,7 @@ function throwPt(p, d) {   // where a thrown grenade lands: ahead of the thrower
                       When a survivor steps on it: (1) they are SLOWED 100% (speed x0) for 0.5 s (K0_STOP_MS), then the slow wears off linearly over 3 s (K0_SLOW_MS);
                       the killer gets a 2 s live ping on them. (2) AND a 50 s REVERSE BEAR TRAP clamps onto them: a teammate must remove it (4 circular skill checks, each miss costs 2.5 s
                       of timer, progress is never lost). If the timer runs out it goes off as another hit + a 1 s ping. A survivor already wearing one is not given a second.
-                      If no teammate is left to remove it (one survivor), only the slow applies.
+                      Applied even to the last survivor.
                       Survivors only see a trap within K0_SPOT_R (84 x .7 x 1.2 x .97). A survivor within that same distance (K0_DIS_R) can hold DISARM: 2 hard circular skill checks
                       (small zone, fast needle) remove the trap for good; a missed check resets their progress and pings them to the killer for K0_TRACK_MS.
        2 IR Scanner   NOT in the shop any more: he plants ONE for free at the start (below). Only ONE exists. It wakes 3 s after placement, then a narrow rotating beam that pings survivors who MOVE or
@@ -4155,11 +4156,11 @@ let K0_COST = [0, 1, 0, 0],
 K0_W = 2.4, K0_TRAP_R = 32.4, K0_SPOT_R = 84 * .7 * 1.2 * .97 * 1.3 * 1.5 * .9, K0_DIS_R = K0_SPOT_R,   /* traps are seen from 50% further away, and the disarm reach matches it */ K0_DIS_MS = 1500, K0_R = 290, K0_HA = .09, K0_RBT_MS = 50000, K0_RBT_PEN = 2500;   // each failed removal skill check takes 2.5 s off the reverse trap's timer
 let K0_TRACK_MS = 2000, K0_STOP_MS = 0, K0_SLOW_MS = 3000;   // trap payoff: coins per sprung trap (same as a landed hit) / min gap between payouts / tracking time after the last refresh / how long the trap's slow takes to wear off (starts at a 100% slow)
 const JKT = {}, K0_JACK_RB_DY = 16.8;   // Jack hops, so the trap is attached to his sprite: JKT[id] = his pumpkin's top row this frame (set in drawHuman); K0_JACK_RB_DY = world units the clamp sits lower than on a human when he is standing still (jaw over his carved face), plus 2.4 per row he hops up / down
-let K0_ARM_MS = 800, K0_REARM_MS = 1500, K0_IMM_EXTRA_MS = 1000, K0_RB_REACH = 90, K0_RB_MIN_SURV = 2, K0_BLAST_PING_MS = 1000, K0_RBT_CHECKS = 4, K0_RBT_ZONE = 1.1, K0_RBT_SPEED = 2.6;   // TUNE: promoted magic numbers - a new trap arms after K0_ARM_MS / a sprung trap re-arms after K0_REARM_MS / the victim cannot spring another for this long after the slow / a teammate must stand within K0_RB_REACH to remove a reverse trap / survivors that must be up for one to clamp / the blast pings the victim this long / removal skill check: checks, green zone (rad), needle speed (rad/s)
-let K0_MAX_STOCK = 7, K0_CHARGE_MS = 20000, K0_START_STOCK = 3, K0_MAX_TRAPS = 7, K0_SCAN_DELAY = 3000;   // trap charges he can carry (8) / ms to charge one trap (20 s) / charges he starts with / max traps kept on the map; placing beyond the cap replaces the oldest / the scanner wakes this long after it is placed
+let K0_ARM_MS = 800, K0_REARM_MS = 1500, K0_IMM_EXTRA_MS = 1000, K0_RB_REACH = 90, K0_BLAST_PING_MS = 1000, K0_RBT_CHECKS = 4, K0_RBT_ZONE = 1.1, K0_RBT_SPEED = 2.6;   // TUNE: promoted magic numbers - a new trap arms after K0_ARM_MS / a sprung trap re-arms after K0_REARM_MS / the victim cannot spring another for this long after the slow / a teammate must stand within K0_RB_REACH to remove a reverse trap / survivors that must be up for one to clamp / the blast pings the victim this long / removal skill check: checks, green zone (rad), needle speed (rad/s)
+let K0_TRAP_GAP = 320, K0_MAX_STOCK = 7, K0_CHARGE_MS = 20000, K0_START_STOCK = 3, K0_MAX_TRAPS = 7, K0_SCAN_DELAY = 3000;   // trap charges he can carry (8) / ms to charge one trap (20 s) / charges he starts with / max traps kept on the map; placing beyond the cap replaces the oldest / the scanner wakes this long after it is placed
 const K0_CAM_REF = 720;   // the frame's on-screen size = this many world units at normal zoom
 let K0_CAM_W = 1080, K0_CAM_H = 720, K0_CAM_SPD = 1008, K0_CAM_R = 3600, K0_PLACE_CD = 450, K0_CAM_SEE = false;   // TRAP CAMERA: world area the frame shows / how fast the stick moves it (units per second) / how far from his body it may go / minimum gap between two placements
-const K0_DESC = ['', '100% slow that fades over 3s, pings, 50s reverse trap. Up to 7; permanent, but survivors can disarm it.', 'Pings movers and repairers. Starts in 3s.', ''];
+const K0_DESC = ['', '100% slow that fades over 3s, pings, 50s reverse bear trap. Up to 7; permanent, but survivors can disarm it.', 'Pings movers and repairers. Starts in 3s.', ''];
 function k0Empty() { return { stock: Math.min(K0_START_STOCK, K0_MAX_STOCK), nx: 0, held: 0, free: 0 /* IR scanner removed (was 1) */, traps: [], scans: [], rb: {}, ping: {}, n: 1, x: 0, q: [] }; }   // free = starting IR scanners he may still place for free (1: the placement screen opens when the hunt begins)
 let K0 = k0Empty();
 let K0_SCAN_SLOW = .7, K0_SCAN_SLOW_MS = 4000;   // a survivor the scanner caught in the last 4 s repairs generators at 70% speed
@@ -4168,7 +4169,7 @@ let K0_VIS = .9, kVisMul = (id, raw) => (raw ? 1 : kbMul(id, 'flashangle')) * (i
 let K0_AMB = 1, kAmbMul = id => kbMul(id, 'ambient') * (id != null && id >= 0 && isK7(id) ? 1 : kVisMul(id, 1) * (id != null && id >= 0 && isK0(id) ? K0_AMB : 1));   // (killer_7's ambient circle never changes)   // killer_0's ambient circle: no extra bonus any more, so it is simply 10% smaller than the base radius (0.9 x 1 = 0.9); the cone angle is untouched
 let K0_RANGE = .9, kRangeMul = id => kbMul(id, 'flashrange') * (id != null && id >= 0 && isK0(id) ? K0_RANGE : id != null && id >= 0 && isK2(id) ? k2Vis() : id != null && id >= 0 && isK7(id) && k7Gun() ? K7_RANGE : 1);   // killer_7 in rifle form: +36% beam length (also the bullet's range)   // and the flashlight beam is 10% shorter
 function k0Player() { for (const p of HP.values()) if (p.role === 'killer' && p.on && isK0(p.id)) return p; return null; }
-function k0SurvOK() { let n = 0; for (const p of HP.values()) if (p.role === 'survivor' && p.on && p.st !== 'dead' && p.st !== 'hooked') n++; return n; }
+function k0SurvOK() { let n = 0; for (const p of HP.values()) if (p.role === 'survivor' && p.on && p.st !== 'dead') n++; return n; }
 function k0Buy(p, n) {   // 1 = Trap (1 coin per placement, each roots, then maybe a reverse bear trap): pick the tool, nothing is charged until a placement succeeds. 2 = re-open the FREE starting IR scanner screen (only while that free scanner is still unplaced)
   const K = k0Player(); if (!K || p !== K) return;
 // [IR SCANNER REMOVED]   if (K0.held === 2 && K0.free > 0 && n !== 2) return;   // the starting scanner screen stays until the scanner is placed
@@ -4177,6 +4178,9 @@ function k0Buy(p, n) {   // 1 = Trap (1 coin per placement, each roots, then may
   if (p.carry != null || p.wind || p.st === 'sent' || p.st === 'dead') { msgTo(p, 'Not now'); return; }
   p.ix = p.iy = 0; p.kick = false; p.kickT = 0; p.kickGen = -1;   // his body stands still while the trap camera is up
   K0.held = n; woSend('k0');
+}
+function k0TooClose(x, y, list) {   // within K0_TRAP_GAP of another trap (at the cap the oldest is about to be replaced, so it doesn't count)
+  return list.slice(list.length >= K0_MAX_TRAPS ? 1 : 0).some(t => Math.hypot(t.x - x, t.y - y) < K0_TRAP_GAP);
 }
 function k0SpotOK(x, y) {   // open floor inside the map: not in / hugging a wall, generator body or sealed door
   if (!Number.isFinite(x) || !Number.isFinite(y) || x < 60 || y < 60 || x > MAP.w - 60 || y > MAP.h - 60) return false;
@@ -4189,6 +4193,7 @@ function k0Place(p, now, a) {   // a = { x, y }: a spot picked on the map (bear 
   if (h === 2 && K0.free <= 0) { K0.held = 0; woSend('k0'); return; }   // the scanner is only ever the one free starting placement
   if (!p.bot) { if (now < (K0.pt || 0)) return; if (Math.hypot(+a.x - p.x, +a.y - p.y) > K0_CAM_R + 80) { msgTo(p, 'Too far'); return; } }   // humans: the camera range and a short gap between two placements (bots place instantly from anywhere)
   if (h === 1 || h === 2) { const x = +a.x, y = +a.y; if (!k0SpotOK(x, y)) { msgTo(p, 'Pick open floor'); return; }
+    if (h === 1 && k0TooClose(x, y, K0.traps)) { msgTo(p, 'Too close to another trap'); return; }   // traps need some distance between them
     if (h === 1) { if (K0.traps.length >= K0_MAX_TRAPS) { K0.traps.shift(); msgTo(p, 'Oldest trap replaced'); } K0.traps.push({ id: K0.n++, x, y, arm: now + K0_ARM_MS, ty: 0 }); K0.pt = now + K0_PLACE_CD; msgTo(p, 'Trap set'); }   // ONE trap type: 0.5 s full stop + a 4 s fading slow + a 50 s reverse bear trap; permanent (never used up), but survivors can disarm it
 // [IR SCANNER REMOVED]     else { K0.scans.length = 0; K0.scans.push({ id: K0.n++, x, y, a0: Math.random() * TAU, t0: now + K0_SCAN_DELAY, dir: 1 }); K0.free = 0; } }   // only ONE scanner exists; t0 is when it starts sweeping, 3 s from now
   }
@@ -4213,7 +4218,7 @@ function k0Step(now, dtMs) {
       t.arm = now + K0_REARM_MS;   // PERMANENT trap: it is never used up, it just re-arms for the next victim
       p.k0tImm = now + K0_STOP_MS + K0_SLOW_MS + K0_IMM_EXTRA_MS; addMod(p, 'k0slow', 0, K0_SLOW_MS, now, true, K0_STOP_MS); evSend({ k: 'snap', x: t.x, y: t.y, by: K.id, vid: p.id, k0: 1 });   // 1) a 100% slow (speed x0) for K0_STOP_MS (0.5 s), then it wears off linearly over K0_SLOW_MS (4 s); this victim cannot spring another trap until it is over
       if (!hatHid(p, now)) K0.ping[p.id] = { x: p.x, y: p.y, end: now + K0_TRACK_MS, s: now };   // (Magician's Hat: immune to the ping) live tracking on whoever springs a trap
-      if (!K0.rb[p.id] && k0SurvOK() >= K0_RB_MIN_SURV) { K0.rb[p.id] = { end: now + K0_RBT_MS }; msgTo(p, 'Reverse bear trap! A teammate must remove it'); msgTo(K, 'Reverse bear trap clamped on ' + (p.name || 'a survivor')); }   // 2) a 50 s reverse bear trap too (not stacked if already worn; skipped if no teammate is left to remove it)
+      if (!K0.rb[p.id]) { K0.rb[p.id] = { end: now + K0_RBT_MS }; msgTo(p, 'Reverse bear trap! A teammate must remove it'); msgTo(K, 'Reverse bear trap clamped on ' + (p.name || 'a survivor')); }   // 2) a 50 s reverse bear trap too (not stacked if already worn; applied even with no teammate left to remove it)
       /* a sprung trap gives nothing back (only a landed hit adds a trap charge) */
       ch = true; break; } }
 // [IR SCANNER REMOVED]   for (const sc of K0.scans) {
@@ -4397,7 +4402,7 @@ function scStart(mode) {
   if (GSC) gscAbort();
   if (SC) { if (mode === 'rb' || mode === 'dis') return; scClose(); }
   const bar = mode === 'rb', dis = mode === 'dis', rl = mode === 'rl', el = document.createElement('div'); el.id = 'sc';
-  el.innerHTML = '<div class="scp"><div class="scT">' + (rl ? 'RED LIGHT!' : sab ? 'SABOTAGE' : dis ? 'DISARM' : bar ? 'REVERSE TRAP' : 'TRAPPED!') + '</div><div class="scI">' + (rl ? 'Freeze! Hit the green zone' : sab ? 'Break it! Hit the green zone' : dis ? 'Hit the small green zone' : bar ? 'Hit the green zone to free them' : 'Hit the green zone') + '</div>' +
+  el.innerHTML = '<div class="scp"><div class="scT">' + (rl ? 'RED LIGHT!' : sab ? 'SABOTAGE' : dis ? 'DISARM' : bar ? 'REVERSE BEAR TRAP' : 'TRAPPED!') + '</div><div class="scI">' + (rl ? 'Freeze! Hit the green zone' : sab ? 'Break it! Hit the green zone' : dis ? 'Hit the small green zone' : bar ? 'Hit the green zone to free them' : 'Hit the green zone') + '</div>' +
     '<div class="scR"><img class="scC" alt=""><i class="scN"></i></div>' + '<div class="scP"></div><button class="scB">PRESS</button>' + (bar || dis || sab ? '<button class="scX" aria-label="Close">\u2715</button>' : '') + '</div>';
   document.body.appendChild(el); el.querySelector('.scC').src = sab ? perkSprite('sabotage').toDataURL() : k0Icon(bar ? 'w' : 1);   // the doll portrait fills the middle of the dial; the reverse-trap check is a circular dial too (the trap worn on a head in the middle)
   SC = { el, got: 0, z: 0, w: dis ? .5 : bar ? K0_RBT_ZONE : 1.1, t0: 0, sp: dis ? 3.4 : bar ? K0_RBT_SPEED : 2.6, bar, dis, nt: 0, need: bar ? K0_RBT_CHECKS : 2, zc: '#5fd13f', tc: '#1a0b0e' }; scZone(); el.querySelector('.scB').addEventListener('pointerdown', e => { e.preventDefault(); scPress(); });
@@ -4529,7 +4534,7 @@ function drawK0(me, vw, vh, now, role) {
     const b = k0Spr(2); ctx.rotate(a); ctx.imageSmoothingEnabled = false; ctx.drawImage(b, -b.width * 1.2, -b.height * 1.2, b.width * 2.4, b.height * 2.4); ctx.rotate(-a);
     ctx.globalAlpha = .55 + .4 * Math.sin(now / 160); ctx.fillStyle = '#ff2b2b'; ctx.beginPath(); ctx.arc(0, 0, 3, 0, TAU); ctx.fill(); ctx.restore(); }
   for (const r of J.rb) { const q = posOf(r.id);   // the killer only sees it on a victim he can currently see (no wallhack)
-    if (!q || !near(q[0], q[1]) || (role === 'killer' && !canSee('killer', S.me, r.id))) continue; const left = r.pz || r.end - now, urg = Math.pow(1 - Math.max(0, Math.min(1, left / K0_RBT_MS)), 2), b = k0Spr('w'), col = r.pz ? '143,180,255' : '255,50,50';
+    if (!q || !near(q[0], q[1]) || (role === 'killer' && !canSee('killer', S.me, r.id) && !(J.pg || []).some(g => g.id === r.id && now < g.end))) continue; const left = r.pz || r.end - now, urg = Math.pow(1 - Math.max(0, Math.min(1, left / K0_RBT_MS)), 2), b = k0Spr('w'), col = r.pz ? '143,180,255' : '255,50,50';
     if (r.pz) r.lt = 0; else { r.ph = (r.ph || 0) + (r.lt ? Math.min(100, now - r.lt) : 0) / 1000 * (1.2 + 11 * urg); r.lt = now; }   // blink speeds up the closer it is to going off
     const bl = !r.pz && (r.ph % 1) < .5, pu = r.pz ? .5 : bl ? 1 : 0;
     ctx.save(); const g = ctx.createRadialGradient(q[0], q[1], 6, q[0], q[1], 46); g.addColorStop(0, `rgba(${col},${(.12 + .28 * pu).toFixed(2)})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q[0], q[1], 46, 0, TAU); ctx.fill();   // pulsing aura around the victim
@@ -4557,12 +4562,13 @@ function k0CamStep(now, dtF, me0, on) {   // every frame: steer the camera with 
 function k0CamPlace() {   // ATTACK while the camera is up: a trap at the centre of the frame
   if (!k0CamOn()) return; const now = performance.now(); if (now - K0C.pl < K0_PLACE_CD) return;
   if (!k0SpotFree(K0C.x, K0C.y)) { toast('Pick open floor'); return; }
+  if (S.wo.k0 && k0TooClose(K0C.x, K0C.y, S.wo.k0.tr)) { toast('Too close to another trap'); return; }
   K0C.pl = now; K0C.flash = now; sendAct('k0place', true, { x: Math.round(K0C.x), y: Math.round(K0C.y) });
 }
 function k0ScanPat() { if (K0C.scan) return K0C.scan; const c = document.createElement('canvas'); c.width = 4; c.height = 4; const x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,.30)'; x.fillRect(0, 0, 4, 1); x.fillStyle = 'rgba(0,0,0,.10)'; x.fillRect(0, 2, 4, 1); K0C.scan = ctx.createPattern(c, 'repeat'); return K0C.scan; }
 function drawK0Cam(W, H, k, now, me0) {   // the VHS camera interface (screen space), copied from Alternate's: dark outside the frame, tint + scan lines + noise inside, corner brackets, REC / CAM / time code / status
   const J = S.wo.k0; if (!J) return;
-  const fw = K0_CAM_W * k, fh = K0_CAM_H * k, x0 = Math.round((W - fw) / 2), y0 = Math.round((H - fh) / 2), u = Math.max(.8, Math.min(W, H) / 400), ok = k0SpotFree(K0C.x, K0C.y), used = J.tr.length, mx = K0_MAX_TRAPS;
+  const fw = K0_CAM_W * k, fh = K0_CAM_H * k, x0 = Math.round((W - fw) / 2), y0 = Math.round((H - fh) / 2), u = Math.max(.8, Math.min(W, H) / 400), ok = k0SpotFree(K0C.x, K0C.y) && !k0TooClose(K0C.x, K0C.y, J.tr), used = J.tr.length, mx = K0_MAX_TRAPS;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = 'rgba(0,0,6,.78)'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(x0, y0, fw, fh); ctx.fill('evenodd');   // outside the frame
   { const gx = W / 2, gy = H / 2, rr = Math.max(K0_TRAP_R * k, 14), pu = .5 + .5 * Math.sin(now / 220), col = ok ? '255,210,122' : '255,59,69', b = k0Spr(1);   // THE TRAP GHOST: always in the centre of the frame, the size a placed trap will have
@@ -4589,7 +4595,7 @@ function drawK0Cam(W, H, k, now, me0) {   // the VHS camera interface (screen sp
   ctx.textAlign = 'right'; ctx.fillText('CAM 01', x0 + fw - pad, y0 + pad);
   const el = Math.max(0, Math.floor((now - K0C.t0) / 1000)), tc = String(Math.floor(el / 60)).padStart(2, '0') + ':' + String(el % 60).padStart(2, '0');
   ctx.textBaseline = 'bottom'; ctx.textAlign = 'left'; ctx.fillText('PLAY > ' + tc, x0 + pad, y0 + fh - pad);
-  ctx.textAlign = 'right'; ctx.fillStyle = ok ? '#7dffb0' : '#ff6b6b'; ctx.fillText(ok ? 'TRAPS x' + Math.max(0, J.stock | 0) + ' · ' + used + '/' + mx : 'NOT OPEN FLOOR', x0 + fw - pad, y0 + fh - pad);
+  ctx.textAlign = 'right'; ctx.fillStyle = ok ? '#7dffb0' : '#ff6b6b'; ctx.fillText(ok ? 'TRAPS x' + Math.max(0, J.stock | 0) + ' · ' + used + '/' + mx : (k0TooClose(K0C.x, K0C.y, J.tr) ? 'TOO CLOSE TO A TRAP' : 'NOT OPEN FLOOR'), x0 + fw - pad, y0 + fh - pad);
   ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(235,240,255,.75)'; ctx.font = 'bold ' + Math.round(9 * u) + "px 'DBD Mini','Silkscreen','Courier New',ui-monospace,monospace";
   if (y0 + fh + 22 * u < H) ctx.fillText('MOVE: AIM CAMERA   ATTACK: PLACE TRAP   ABILITY: EXIT' + (used >= mx ? '   (OLDEST TRAP REPLACED NEXT)' : ''), W / 2, y0 + fh + 10 * u);
   ctx.shadowBlur = 0;
@@ -4653,7 +4659,7 @@ function abilityPress() { if (!abilitiesOn()) return; if (isK0(S.me) && S.wo.k0)
       - drawing:          draw loop -> drawK1World (before drawDecoys) and drawK1Over (after drawKillerSight); updateAux -> k1Hud
    ################################################################################################ */
 let K1_FEAR_R0 = 600, K1_FEAR_R = K1_FEAR_R0 * 1.2 * 1.2 * .5, K1_FEAR_RATE = 5,   // (radius now HALF of before: 864 -> 432; the falloff is computed over the new radius, so it is 8/s next to her and 6/s (x .75, K1_FEAR_FAR) at the very edge)   // K1_FEAR_R0 = the original radius: the falloff per unit of distance is still computed from it, so fear is exactly as strong at every distance as before and just keeps going (down to ~71% at the edge now that K1_FEAR_FAR is .8) out to the new radius (600 -> 720 -> 864, a further +20%). Fill rate 10 -> 12 per second at point blank (+20%), then reduced to 11 per second
-    K1_FEAR_FAR = 1, K1_CLONE_EFF = .5, K1_DRAIN_DELAY = 2000, K1_DRAIN_RATE = 5;   // passive: radius / fear per second at point blank (11/s) / strength at the edge of the radius (x) / clone strength / time away before draining (ms, 2 s) / drain per second
+    K1_FEAR_FAR = 1, K1_CLONE_EFF = .5, K1_DRAIN_DELAY = 2000, K1_DRAIN_RATE = 5, K1_HUDDLE_R = 300;   // passive: radius / fear per second at point blank (11/s) / strength at the edge of the radius (x) / clone strength / time away before draining (ms, 2 s) / drain per second
 let K1_TER_FEAR = 20, K1_TER_CD = 6000, K1_TER_RANGE = 420, K1_TER_ANGLE = 70, K1_TER_PING = 1500, K1_CLONE_SPD_X = .75, K1_CLONE_SPD = CFG.KILLER_SPEED * K1_CLONE_SPD_X;   // TERRIFY: fear added to every survivor in the cone (flat, any level) / cooldown after the scream (ms) / cone range / cone width (degrees) / how long a terrified survivor is pinged to her (ms).  Clone walking speed = the fake killer sprites (hallucinations)
 
 
@@ -4736,6 +4742,8 @@ function k1Step(now, dtMs) {
     else if (free(c.x, ny)) { c.y = ny; c.vx = 0; }
     else k1CloneHead(c, now);
     K1.dirty = true; }   // guards move all the time: the clients get fresh positions 4x a second
+  // HUDDLE (not needed during LAST STAND, EG.solo): fear only drains with another standing (healthy / injured) survivor within K1_HUDDLE_R and in sight
+  const k1Huddled = p => [...HP.values()].some(q => q !== p && q.role === 'survivor' && q.on && (q.st === 'healthy' || q.st === 'injured') && Math.hypot(q.x - p.x, q.y - p.y) <= K1_HUDDLE_R && losClear(p.x, p.y, q.x, q.y));
   // ---- passive FEAR: fill near her / her clones, drain after K1_DRAIN_DELAY away ----
   const src = [[B.x, B.y, 1]]; for (const c of K1.clones) src.push([c.x, c.y, K1_CLONE_EFF]);
   for (const p of HP.values()) { if (!k1Alive(p)) continue;
@@ -4748,7 +4756,7 @@ function k1Step(now, dtMs) {
       if (now >= K1.brk[p.id]) { K1.brk[p.id] = 0; K1.imm[p.id] = now + K1_IMM_MS; K1.f[p.id] = 0; K1.near[p.id] = now; ch = true; } else if (f < 100) { K1.f[p.id] = 100; ch = true; } continue; }
     if ((K1.imm[p.id] || 0) > now) continue;   // IMMUNITY (10 s): the meter cannot fill
     if (best > 0) { K1.near[p.id] = now; if (f < 100) { K1.f[p.id] = Math.min(100, f + K1_FEAR_RATE * best * dt); K1.dirty = true; k1Peak(p, now); } }
-    else if (f > 0 && now - (K1.near[p.id] || 0) > K1_DRAIN_DELAY) { K1.f[p.id] = Math.max(0, f - K1_DRAIN_RATE * dt); K1.dirty = true; } }
+    else if (f > 0 && now - (K1.near[p.id] || 0) > K1_DRAIN_DELAY && (EG.solo || k1Huddled(p))) { K1.f[p.id] = Math.max(0, f - K1_DRAIN_RATE * dt); K1.dirty = true; } }
   if (ch || (K1.dirty && now - K1.sendAt >= K1_SEND_MS)) { K1.dirty = false; K1.sendAt = now; woSend('k1'); }
 }
 /* ---- client side: pixel icons, fear bars, world drawing, events ---- */
@@ -8223,9 +8231,9 @@ const INFO_ARROWS = [
 })();
 function enterLobby() { $('info').classList.add('hidden'); leaveGameUI(); show('lobby'); refreshUI(); }
 const TOAST_RULES = [   // [kind, test], first match wins; plain text, so it also classifies messages the host sent to this client
-  ['danger', /condemned|claimed you|got you|lost in the upside down|sent for good|found you|hunting you|hunt you|making you|killers answer|more killers|wished into|wished onto|commanded into|commanded onto|items fall silent|items are sealed|bear trap!|reverse bear trap clamped|^stunned/i],
+  ['danger', /condemned|claimed you|got you|lost in the upside down|sent for good|found you|hunting you|hunt you|making you|killers answer|more killers|wished into|wished onto|commanded into|commanded onto|items fall silent|items are sealed|bear trap!|reverse bear ?trap clamped|^stunned/i],
   ['warn', /ready in|^no |^max |can't|cannot|disabled|^need |^pick |^tap a |^place |failed|pouch is full|used every|too fast|shockwave lost/i],
-  ['gain', /^got |collected|^sent!|trap set|replaced|transferred|disguised|new prey|removed|set complete|dismantled|scale off/i]
+  ['gain', /^got |collected|^sent!|trap set|replaced|transferred|disguised|new prey|removed|set complete|dismantled|bear trap removed|scale off/i]
 ];
 const toastKind = t => { for (const [k, re] of TOAST_RULES) if (re.test(t)) return k; return 'info'; };
 const TOAST_MS = { danger: 3800, lore: 4200, warn: 2300, gain: 3000, info: 3000 };   // how long each kind stays up
@@ -8495,14 +8503,14 @@ function abUp() { if (K5H.hold) { K5H.hold = 0; sendAct('k5ab', false); } if (K9
 bindBtn($('atk'), () => { atkDown(); if (holdFireOk()) HOLDF.on = true; }, () => { HOLDF.on = false; });
 addEventListener('blur', () => { abUp(); HOLDF.on = false; });
 addEventListener('keyup', e => { if (e.code === 'ShiftLeft') abUp(); if (e.code === 'Space') HOLDF.on = false; });
-bindBtn($('ctx'), () => { if (!ctxKind) return; if (ctxKind === 'reform' && reformLeft(performance.now()) > 0) return;   // still cooling down
+bindBtn($('ctx'), () => { if (!ctxKind) return; if (ctxKind === 'rbt' && performance.now() < (UIC.rbtLock || 0)) return; if (ctxKind === 'reform' && reformLeft(performance.now()) > 0) return;   // still cooling down
     if (ctxKind === 'sab' && (sabCd(performance.now()) > 0 || sbEnt(ctxSbI))) return; if (ctxKind === 'hookdis') { sendAct('hookdis', true); return; }
     if (ctxKind === 'task') { requestTask(); return; } if (HOLD_KINDS[ctxKind]) { ctxHeld = true; ctxHeldKind = ctxKind; $('ctx').classList.add('hold'); } sendAct(ctxKind, true); }, () => ctxRelease());
 addEventListener('keydown', e => {   // desktop testing: Space = primary/attack, E = context action
   if (!inGame || TK || e.repeat || (e.target && e.target.closest && e.target.closest('input'))) return;
   if (e.code === 'Space') { e.preventDefault(); if (myState() !== 'dead') { atkDown(); if (holdFireOk()) HOLDF.on = true; } }
   else if (e.code === 'ShiftLeft') { if (myState() !== 'dead') itemPress(); }   // Left Shift = item / ability button (was Q)
-  else if (e.code === 'KeyE' || e.code === 'KeyF') { if (myState() === 'dead') return; if (!ctxKind) return; if (ctxKind === 'task') { requestTask(); return; } if (HOLD_KINDS[ctxKind]) { keyRescue = true; ctxHeld = true; ctxHeldKind = ctxKind; $('ctx').classList.add('hold'); } sendAct(ctxKind, true); }
+  else if (e.code === 'KeyE' || e.code === 'KeyF') { if (myState() === 'dead') return; if (!ctxKind) return; if (ctxKind === 'rbt' && performance.now() < (UIC.rbtLock || 0)) return; if (ctxKind === 'task') { requestTask(); return; } if (HOLD_KINDS[ctxKind]) { keyRescue = true; ctxHeld = true; ctxHeldKind = ctxKind; $('ctx').classList.add('hold'); } sendAct(ctxKind, true); }
 });
 addEventListener('keyup', e => { if ((e.code === 'KeyE' || e.code === 'KeyF') && keyRescue) ctxRelease(); });
 addEventListener('keydown', e => {   // Demogorgon inside a portal: A = previous portal, D = next portal (the attack button / Space leaves the rift)
@@ -8516,6 +8524,7 @@ addEventListener('keydown', e => {   // Demogorgon inside a portal: A = previous
 const MOUSE = { x: 0, y: 0, used: false, ctx: false, aimAt: 0 };
 function mouseCtxDown() {   // same rules as pressing the yellow context button
   if (!ctxKind) return;
+  if (ctxKind === 'rbt' && performance.now() < (UIC.rbtLock || 0)) return;
   if (ctxKind === 'reform' && reformLeft(performance.now()) > 0) return;
   if (ctxKind === 'sab' && (sabCd(performance.now()) > 0 || sbEnt(ctxSbI))) return;
   if (ctxKind === 'hookdis') { sendAct('hookdis', true); return; }
@@ -13240,7 +13249,7 @@ function updateOverlay(now) {
   if (ov) { $('ovT').textContent = ov[0]; $('ovT').style.color = ov[2]; $('ovS').textContent = ov[1]; $('ovM').textContent = ov[3]; $('ovN').textContent = ov[4]; }
 }
 /* ---------- action buttons + spectator label (DOM only; updated per frame, touches the DOM only on change) ---------- */
-const UIC = { ctx: '', cd: -1, spec: '' }, CTX_LABEL = { selfunhook: 'UNHOOK\nSELF', pickup: 'PICK UP', lkin: 'HIDE', lkout: 'EXIT', lkopen: 'OPEN', hook: 'HOOK', rescue: 'RESCUE', heal: 'HEAL', repair: 'REPAIR', kick: 'KICK', rbt: 'REMOVE SCALE', disarm: 'DISARM', block: 'BLOCK', task: 'DO TASK', drop: 'DROP', breakdoor: 'BREAK', reform: 'REFORM', enchant: 'ENCHANT', sab: 'SABOTAGE', sabrep: 'REPAIR', hookdis: 'DISABLED' };
+const UIC = { ctx: '', cd: -1, spec: '' }, CTX_LABEL = { selfunhook: 'UNHOOK\nSELF', pickup: 'PICK UP', lkin: 'HIDE', lkout: 'EXIT', lkopen: 'OPEN', hook: 'HOOK', rescue: 'RESCUE', heal: 'HEAL', repair: 'REPAIR', kick: 'KICK', rbt: 'REMOVE REVERSE\nBEAR TRAP', disarm: 'DISARM', block: 'BLOCK', task: 'DO TASK', drop: 'DROP', breakdoor: 'BREAK', reform: 'REFORM', enchant: 'ENCHANT', sab: 'SABOTAGE', sabrep: 'REPAIR', hookdis: 'DISABLED' };
 const reformLeft = now => { const f = S.fx2[S.me]; return f && f.reformcd > now ? f.reformcd - now : 0; };   // Reforming: ms left on my single cooldown
 const hookUsed = i => { for (const id in S.st) if (S.st[id].s === 'hooked' && S.st[id].hk === i) return true; return false; };
 let ctxSbI = -1;   // SABOTAGE (client): the hook the SABOTAGE / REPAIR / DISABLED button is about
@@ -13272,22 +13281,22 @@ function ctxFor(mp, role, st) {   // which context action is available right now
     if ((isK7(S.me) || isK9(S.me)) && S.wo.k7 && k7NearC(mp, false) >= 0) return 'lkopen';   // killer_7: OPEN a locker = reload
     { const sbn = sbNearDis(mp, CFG.HOOK_R, true); if (sbn >= 0) { ctxSbI = sbn; return 'sabrep'; } }   // REPAIR a disabled hook by hand (lowest priority)
   } else if (role === 'survivor' && (st === 'healthy' || st === 'injured') && !k3FrogFx(S.me)) {   // (a frog gets no action button at all)
+    const dr = S.map.doors || [];   // BLOCK: a ready doorway in reach (priority: RESCUE, REPAIR, BLOCK, DO TASK)
     if (k7Hid(S.me)) return 'lkout';   // killer_7: inside a locker the only button is EXIT
     for (const id in S.st) if (S.st[id].s === 'hooked' && +id !== S.me) { const h = S.map.hooks[S.st[id].hk]; if (h && Math.hypot(h[0] - mp[0], h[1] - mp[1]) <= CFG.RESCUE_R * pkRangeMul(S.me)) return 'rescue'; }
+    for (let i = 0; i < dr.length; i++) if (S.ds.st[i] === 0 && i < S.map.nb && Math.hypot(dr[i][0] + dr[i][2] / 2 - mp[0], dr[i][1] + dr[i][3] / 2 - mp[1]) <= CFG.DOOR_R) return 'block';
+    if (S.wo.dd && hasPerk(S.me, 'demonicdeal')) { const e = S.wo.dd.find(q => q.id === S.me); if (e && ddVal(e, gn) < .995 && Math.hypot(e.x - mp[0], e.y - mp[1]) <= CFG.PK_DD_R) return 'enchant'; }   // ENCHANT (Demonic Deal): my totem in reach and not full
+    if (S.wo.k0) for (const r of S.wo.k0.rb) if (r.id !== S.me) { const q = posOf(r.id); if (q && Math.hypot(q[0] - mp[0], q[1] - mp[1]) <= K0_RB_REACH - 20) return 'rbt'; }   // remove a teammate's reverse bear trap (LOWEST priority: rescue, repair, block, task, break all come first)
+    if (S.wo.k0) for (const t of S.wo.k0.tr) if (Math.hypot(t.x - mp[0], t.y - mp[1]) <= K0_DIS_R) return 'disarm';   // DISARM a killer_0 trap (lowest of all; a teammate's reverse trap comes first)
     for (const id in S.st) if (+id !== S.me && healSt(S.st[id].s) && !(S.wo.k5 && S.st[id].s !== 'downed') && !(hasPerk(+id, 'suffering') && S.st[id].s !== 'downed')) { const q = posOf(+id); if (q && Math.hypot(q[0] - mp[0], q[1] - mp[1]) <= CFG.HEAL_R) return 'heal'; }   // HEAL an injured ally (priority: RESCUE, then HEAL, then REPAIR); never myself
     const gn = performance.now(), gens = S.map.gens || [];   // REPAIR: an OPEN, enabled generator in reach (priority: RESCUE, then HEAL, then REPAIR, then DO TASK)
     for (let i = 0; i < gens.length; i++) { const e = S.gs.g[i]; if (e && e.st === 1 && e.disEnd <= gn && Math.hypot(gens[i][0] - mp[0], gens[i][1] - mp[1]) <= CFG.GEN_R * pkRangeMul(S.me)) return 'repair'; }
-    if (S.wo.dd && hasPerk(S.me, 'demonicdeal')) { const e = S.wo.dd.find(q => q.id === S.me); if (e && ddVal(e, gn) < .995 && Math.hypot(e.x - mp[0], e.y - mp[1]) <= CFG.PK_DD_R) return 'enchant'; }   // ENCHANT (Demonic Deal): my totem in reach and not full
-    const dr = S.map.doors || [];   // BLOCK: a ready doorway in reach (priority: RESCUE, REPAIR, BLOCK, DO TASK)
-    for (let i = 0; i < dr.length; i++) if (S.ds.st[i] === 0 && i < S.map.nb && Math.hypot(dr[i][0] + dr[i][2] / 2 - mp[0], dr[i][1] + dr[i][3] / 2 - mp[1]) <= CFG.DOOR_R) return 'block';
     const tk = S.map.tasks || [];   // an OPEN station of the current set within reach
     for (let i = 0; i < tk.length; i++) if (S.ts.st[i] === 1 && Math.hypot(tk[i][0] - mp[0], tk[i][1] - mp[1]) <= CFG.TASK_R) { ctxTaskId = i; return 'task'; }
     const bn = performance.now();   // BREAK (lowest priority): a solid barricade in reach that has stood long enough for survivors to break it
     for (let i = 0; i < dr.length; i++) if (S.ds.st[i] === 2 && S.ds.brkEnd[i] <= bn && Math.hypot(dr[i][0] + dr[i][2] / 2 - mp[0], dr[i][1] + dr[i][3] / 2 - mp[1]) <= CFG.DOOR_R) return 'breakdoor';
     if (hasPerk(S.me, 'reforming')) for (let i = 0; i < dr.length; i++) if (S.ds.st[i] === 3 && Math.hypot(dr[i][0] + dr[i][2] / 2 - mp[0], dr[i][1] + dr[i][3] / 2 - mp[1]) <= CFG.DOOR_R) return 'reform';   // REFORM (Reforming perk): a broken barricade in reach; the button greys out with the seconds left on my single cooldown
     if (S.wo.k7 && k7NearC(mp, true) >= 0) return 'lkin';   // killer_7: HIDE in a free locker
-    if (S.wo.k0) for (const r of S.wo.k0.rb) if (r.id !== S.me) { const q = posOf(r.id); if (q && Math.hypot(q[0] - mp[0], q[1] - mp[1]) <= K0_RB_REACH - 20) return 'rbt'; }   // remove a teammate's reverse bear trap (LOWEST priority: rescue, repair, block, task, break all come first)
-    if (S.wo.k0) for (const t of S.wo.k0.tr) if (Math.hypot(t.x - mp[0], t.y - mp[1]) <= K0_DIS_R) return 'disarm';   // DISARM a killer_0 trap (lowest of all; a teammate's reverse trap comes first)
   }
   return null;
 }
@@ -13306,6 +13315,7 @@ function updateControls(now) {
   const hunt = S.phase === 'hunt', role = myRole(), st = myState(), dead = st === 'dead'; if(st==='sent'){$('atk').classList.add('hidden');$('ctx').classList.add('hidden');$('itm').classList.add('hidden');$('itmT').classList.add('hidden');$('k5f').classList.add('hidden');return;}
   const mp = !dead && hunt && st!=='sent' ? posOf(S.me) : null; let carrying = false; if (iCarry()) carrying = true;
   const kind = mp ? ctxFor(mp, role, st) : null;
+  if (kind === 'rbt' && ctxKind === 'heal') { ctxRelease(); UIC.rbtLock = now + 600; }   // HEAL turning into trap removal: drop the hold, ignore taps briefly
   if (ctxHeld && ctxHeldKind !== 'rescue' && kind !== ctxHeldKind) ctxRelease();   // REPAIR / KICK stop as soon as they stop applying (range, locked, disabled, fixed...)
   ctxKind = kind || (ctxHeld ? ctxKind : null);   // stays while RESCUE is held, so the release always arrives
   const showAtk = hunt && role === 'killer' && !dead;
@@ -14320,6 +14330,7 @@ function tuneNumWord(n) { n = n | 0; return ['zero', 'one', 'two', 'three', 'fou
   TUNE.add({ id: "k0.cam_see", group: "Killer 0", killer: 0, sub: "Camera", label: "Camera shows survivors", desc: "On: survivors inside the camera frame are shown live. Off (default): the frame is lit but he only sees what his body could see", kind: "bool", def: false, get: () => K0_CAM_SEE, set: v => { K0_CAM_SEE = !!v; } });
   K(0, "Camera", "k0.place_cd", "Placing gap", "Minimum time between two placements (seconds)", "ms", 100, 3000, 50, () => K0_PLACE_CD, v => { K0_PLACE_CD = v; });
   K(0, "Trap", "k0.max_traps", "Most traps on the map", "Placing more replaces the oldest trap", "int", 1, 30, 1, () => K0_MAX_TRAPS, v => { K0_MAX_TRAPS = v; });
+  K(0, "Trap", "k0.trap_gap", "Space between traps", "Minimum distance between two traps (units)", "num", 0, 1000, 10, () => K0_TRAP_GAP, v => { K0_TRAP_GAP = v; }, "u");
   K(0, "Trap", "k0.trap_r", "Trigger radius", "How close a survivor must step to set a trap off (units)", "num", 10, 150, 1, () => K0_TRAP_R, v => { K0_TRAP_R = v; }, "u");
   K(0, "Trap", "k0.arm_ms", "Arming delay", "Time after placing before a new trap is live (seconds)", "ms", 0, 10000, 100, () => K0_ARM_MS, v => { K0_ARM_MS = v; });
   K(0, "Trap", "k0.rearm_ms", "Re-arm time", "Time after a trap goes off before it can catch again (seconds)", "ms", 0, 10000, 100, () => K0_REARM_MS, v => { K0_REARM_MS = v; });
@@ -14330,13 +14341,12 @@ function tuneNumWord(n) { n = n | 0; return ['zero', 'one', 'two', 'three', 'fou
   K(0, "Trap", "k0.spot_r", "Trap sight distance", "Survivors only see a trap when this close (units)", "num", 20, 400, 1, () => K0_SPOT_R, v => { K0_SPOT_R = v; }, "u");
   K(0, "Trap", "k0.dis_r", "Disarm reach", "How close a survivor must be to hold DISARM (units)", "num", 20, 400, 1, () => K0_DIS_R, v => { K0_DIS_R = v; }, "u");
   K(0, "Trap", "k0.dis_ms", "Disarm time", "How long a survivor must hold DISARM to remove a trap (seconds)", "ms", 200, 15000, 100, () => K0_DIS_MS, v => { K0_DIS_MS = v; });
-  K(0, "Reverse trap", "k0.rbt_ms", "Reverse trap timer", "Time before a reverse bear trap goes off as a hit (seconds)", "ms", 5000, 300000, 1000, () => K0_RBT_MS, v => { K0_RBT_MS = v; });
-  K(0, "Reverse trap", "k0.rbt_pen", "Penalty per missed check", "Timer lost for every failed removal skill check (seconds)", "ms", 0, 30000, 500, () => K0_RBT_PEN, v => { K0_RBT_PEN = v; });
-  K(0, "Reverse trap", "k0.rbt_checks", "Removal checks", "Skill checks a teammate must pass to remove it", "int", 1, 10, 1, () => K0_RBT_CHECKS, v => { K0_RBT_CHECKS = v; });
-  K(0, "Reverse trap", "k0.rbt_zone", "Removal zone size", "Green zone in the removal checks, in radians (bigger = easier)", "num", 0.3, 3, 0.05, () => K0_RBT_ZONE, v => { K0_RBT_ZONE = v; }, "rad");
-  K(0, "Reverse trap", "k0.rbt_speed", "Removal needle speed", "Starting needle speed of the removal checks, radians per second", "num", 1, 6, 0.1, () => K0_RBT_SPEED, v => { K0_RBT_SPEED = v; }, "rad/s");
+  K(0, "Reverse bear trap", "k0.rbt_ms", "Reverse trap timer", "Time before a reverse bear trap goes off as a hit (seconds)", "ms", 5000, 300000, 1000, () => K0_RBT_MS, v => { K0_RBT_MS = v; });
+  K(0, "Reverse bear trap", "k0.rbt_pen", "Penalty per missed check", "Timer lost for every failed removal skill check (seconds)", "ms", 0, 30000, 500, () => K0_RBT_PEN, v => { K0_RBT_PEN = v; });
+  K(0, "Reverse bear trap", "k0.rbt_checks", "Removal checks", "Skill checks a teammate must pass to remove it", "int", 1, 10, 1, () => K0_RBT_CHECKS, v => { K0_RBT_CHECKS = v; });
+  K(0, "Reverse bear trap", "k0.rbt_zone", "Removal zone size", "Green zone in the removal checks, in radians (bigger = easier)", "num", 0.3, 3, 0.05, () => K0_RBT_ZONE, v => { K0_RBT_ZONE = v; }, "rad");
+  K(0, "Reverse bear trap", "k0.rbt_speed", "Removal needle speed", "Starting needle speed of the removal checks, radians per second", "num", 1, 6, 0.1, () => K0_RBT_SPEED, v => { K0_RBT_SPEED = v; }, "rad/s");
   K(0, "Reverse trap", "k0.rbt_reach", "Removal reach", "How close a teammate must stand to start removing it (units)", "num", 40, 300, 2, () => K0_RB_REACH, v => { K0_RB_REACH = v; }, "u");
-  K(0, "Reverse trap", "k0.rbt_min_surv", "Survivors needed", "Reverse traps only clamp on while this many survivors are up", "int", 2, 9, 1, () => K0_RB_MIN_SURV, v => { K0_RB_MIN_SURV = v; });
   K(0, "Reverse trap", "k0.rbt_blast", "Blast ping time", "How long the killer sees a survivor after the reverse trap goes off (seconds)", "ms", 0, 10000, 100, () => K0_BLAST_PING_MS, v => { K0_BLAST_PING_MS = v; });
 // [IR SCANNER REMOVED]   K(0, "IR Scanner", "k0.scan_delay", "Wake-up time", "Time after placing before the scanner starts sweeping (seconds)", "ms", 0, 30000, 500, () => K0_SCAN_DELAY, v => { K0_SCAN_DELAY = v; });
 // [IR SCANNER REMOVED]   K(0, "IR Scanner", "k0.scan_r", "Scanner range", "How far the scanner beam reaches (units)", "num", 50, 1000, 5, () => K0_R, v => { K0_R = v; }, "u");
@@ -14353,6 +14363,7 @@ function tuneNumWord(n) { n = n | 0; return ['zero', 'one', 'two', 'three', 'fou
   K(1, "Fear (passive)", "k1.fear_far", "Fear at the edge", "Fear strength at the edge of the radius (x1.00 = same as up close)", "mult", 0, 1, 0.05, () => K1_FEAR_FAR, v => { K1_FEAR_FAR = v; });
   K(1, "Fear (passive)", "k1.clone_eff", "Clone fear strength", "How strongly her guard clones frighten, compared with her (x)", "mult", 0, 2, 0.05, () => K1_CLONE_EFF, v => { K1_CLONE_EFF = v; });
   K(1, "Fear (passive)", "k1.drain_delay", "Calm-down delay", "Time away from her before fear starts to drain (seconds)", "ms", 0, 30000, 100, () => K1_DRAIN_DELAY, v => { K1_DRAIN_DELAY = v; });
+  K(1, "Fear (passive)", "k1.huddle_r", "Huddle distance", "Fear only drains with another survivor this close (units)", "num", 20, 800, 5, () => K1_HUDDLE_R, v => { K1_HUDDLE_R = v; }, "u");
   K(1, "Fear (passive)", "k1.drain_rate", "Calm-down speed", "Fear lost per second once it drains", "num", 0, 60, 0.5, () => K1_DRAIN_RATE, v => { K1_DRAIN_RATE = v; }, "/s");
   K(1, "Fear (passive)", "k1.break_ms", "Panic length", "How long the panic lasts when fear reaches 100% (seconds)", "ms", 1000, 60000, 500, () => K1_BREAK_MS, v => { K1_BREAK_MS = v; });
   K(1, "Fear (passive)", "k1.imm_ms", "Calm period after panic", "Time fear cannot build after a panic (seconds)", "ms", 0, 120000, 500, () => K1_IMM_MS, v => { K1_IMM_MS = v; });
@@ -14452,6 +14463,7 @@ function tuneNumWord(n) { n = n | 0; return ['zero', 'one', 'two', 'three', 'fou
   P("reaction", "Reaction", "pk.reaction.ms", "Boost fade time", "How long the boost takes to fade away (seconds)", "ms", 500, 10000, 100, () => CFG.PK_REACT_MS, v => { CFG.PK_REACT_MS = v; });
   P("telekinetic", "Telekinetic", "pk.telekinetic.mult", "Reach multiplier", "Repair and unhook reach while standing still (x)", "mult", 1, 5, 0.05, () => CFG.PK_TK_MULT, v => { CFG.PK_TK_MULT = v; });
   P("potential", "Potential", "pk.potential.cap", "Bank size", "Repair progress the holder can bank, in generator percent", "num", 5, 100, 1, () => CFG.PK_POT_CAP, v => { CFG.PK_POT_CAP = v; }, "%");
+  P("potential", "Potential", "pk.potential.start", "Starting fill", "How full the bar is when the hunt begins (0.6 = 60%)", "num", 0, 1, 0.05, () => CFG.PK_POT_START, v => { CFG.PK_POT_START = v; }, "");
   P("potential", "Potential", "pk.potential.hi", "Direct repair above", "Above this generator progress the holder repairs it directly (percent)", "num", 10, 100, 1, () => CFG.PK_POT_HI, v => { CFG.PK_POT_HI = v; }, "%");
   P("potential", "Potential", "pk.potential.bonus", "Bonus banked above that", "Share of the work banked as a bonus while repairing directly (0.10 = 10%)", "num", 0, 1, 0.05, () => CFG.PK_POT_BONUS, v => { CFG.PK_POT_BONUS = v; });
   P("groupproject", "Group Project", "pk.groupproject.spd", "Speed boost", "Speed multiplier right after a heal, fading back to normal (1.3 = 30% faster)", "mult", 1, 3, 0.05, () => CFG.PK_GP_SPD_MULT, v => { CFG.PK_GP_SPD_MULT = v; });
@@ -14474,7 +14486,7 @@ function tuneNumWord(n) { n = n | 0; return ['zero', 'one', 'two', 'three', 'fou
   TUNE.onApply(() => {
     K1_CLONE_SPD = CFG.KILLER_SPEED * K1_CLONE_SPD_X; K1_GUARD_SPD = CFG.KILLER_SPEED * K1_GUARD_SPD_X;   // killer_1: clone speeds follow the (tunable) killer speed
     const sec = ms => +(ms / 1000).toFixed(1) + 's';
-    K0_DESC[1] = '100% slow that fades over ' + sec(K0_SLOW_MS) + ', pings, ' + sec(K0_RBT_MS) + ' reverse trap. Up to ' + K0_MAX_TRAPS + '; permanent, but survivors can disarm it.';
+    K0_DESC[1] = '100% slow that fades over ' + sec(K0_SLOW_MS) + ', pings, ' + sec(K0_RBT_MS) + ' reverse bear trap. Up to ' + K0_MAX_TRAPS + '; permanent, but survivors can disarm it.';
 // [IR SCANNER REMOVED]     K0_DESC[2] = 'Pings movers and repairers. Starts in ' + sec(K0_SCAN_DELAY) + '.';
     UD.bulbs.forEach(b => { b.at = Math.max(0, b.rk - CFG.UD_SPAWN_FIRST) * CFG.UD_SPAWN_MS; });   // the Upside Down bulbs appear on a timetable that was baked at load
   });
